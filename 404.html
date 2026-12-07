@@ -13,16 +13,20 @@
     <link rel="stylesheet" href="https://use.typekit.net/bzi8cqp.css">
     <link rel="stylesheet" href="/css/site.min.css">
     <link rel="icon" href="/assets/favicon.ico" sizes="any">
-    <script>document.documentElement.classList.add("is-loading");</script>
+    <link rel="preload" href="/assets/images/loader-liquid.jpg" as="image">
+    <link rel="preload" href="/assets/logotype%20footer.svg" as="image">
+    <script>(function(h){h.classList.add("is-loading");try{if(sessionStorage.getItem("dd-nav")){sessionStorage.removeItem("dd-nav");h.classList.add("is-arriving")}}catch(e){}})(document.documentElement);</script>
     <!-- Apply the saved motion setting before anything paints, so a
          reduced-motion visitor never sees a frame of movement first. -->
     <script>try{if(localStorage.getItem('liquid-hero:reduced')==='1')document.documentElement.classList.add('liquid-hero-reduced');}catch(e){}</script>
 </head>
 
 <body>
-    <!-- Loading screen: spinning mark, hidden again by initPageLoader() -->
+    <!-- Loading screen: liquid wash, run by initPageLoader() -->
     <div class="page-loader" role="status" aria-label="Loading">
+        <span class="page-loader__wave" aria-hidden="true"></span>
         <img class="page-loader__mark" src="/assets/logos/logo-prime.svg" alt="">
+        <img class="page-loader__type" src="/assets/logotype%20footer.svg" alt="" decoding="sync">
     </div>
 
     <!-- Topographic lines on the black ground. See js/topo-bg.js -->

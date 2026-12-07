@@ -715,8 +715,153 @@ function initOutro() {
     }, { rootMargin: '0px 0px -35% 0px' }).observe(target);
 }
 
+/* The loader's moving liquid. Everything in this function runs inside a Web
+   Worker (it is turned into the worker's source), so it must not refer to
+   anything outside itself. Compiling and drawing there means a busy page
+   cannot freeze the movement. */
+function loaderLiquidWorker() {
+    let gl, uTime, raf = 0, epoch = 0, speed = 0.3;
+
+    function draw() {
+        gl.uniform1f(uTime, (performance.timeOrigin + performance.now() - epoch) / 1000 * speed);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    function loop() { draw(); raf = requestAnimationFrame(loop); }
+
+    function init(d) {
+        gl = d.canvas.getContext('webgl', { antialias: false, alpha: false });
+        if (!gl) return;
+        const prog = gl.createProgram();
+        [[gl.VERTEX_SHADER, d.vert], [gl.FRAGMENT_SHADER, d.frag]].forEach(function (p) {
+            const sh = gl.createShader(p[0]);
+            gl.shaderSource(sh, p[1]);
+            gl.compileShader(sh);
+            gl.attachShader(prog, sh);
+        });
+        gl.linkProgram(prog);
+        // nothing is drawn if this fails, so the still picture stays visible
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return; }
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const a = gl.getAttribLocation(prog, 'a_pos');
+        gl.enableVertexAttribArray(a);
+        gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        const u = function (n) { return gl.getUniformLocation(prog, n); };
+        gl.uniform2f(u('u_res'), d.canvas.width, d.canvas.height);
+        gl.uniform3fv(u('u_col[0]'), new Float32Array(d.colors));
+        gl.uniform1fv(u('u_stop[0]'), new Float32Array(d.stops));
+        Object.keys(d.values).forEach(function (n) { gl.uniform1f(u('u_' + n), d.values[n]); });
+        uTime = u('u_time');
+    }
+
+    self.onmessage = function (e) {
+        const d = e.data;
+        if (d.canvas) { speed = d.speed; init(d); }
+        if (!gl) return;
+        cancelAnimationFrame(raf);
+        if (d.stop) return;
+        // the moment the flow reads 0, which is what the still picture shows
+        epoch = d.epoch;
+        loop();
+    };
+}
+
+/* Puts that liquid inside the front sheet. Returns null, leaving the still
+   picture, where the browser cannot do it. */
+function mountLoaderLiquid(loader, epoch) {
+    const shader = window.liquidHero && window.liquidHero.shader;
+    const sheet = loader.querySelector('.page-loader__wave');
+    if (!shader || !sheet || !window.Worker ||
+        !HTMLCanvasElement.prototype.transferControlToOffscreen) return null;
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.className = 'page-loader__liquid';
+        // Half the screen's width and height, so a quarter of the pixels to
+        // shade. Same shape as the hero's canvas, so the two still line up.
+        canvas.width = Math.round(document.documentElement.clientWidth / 2);
+        canvas.height = Math.round(window.innerHeight / 2);
+        const src = URL.createObjectURL(new Blob(
+            ['(' + loaderLiquidWorker.toString() + ')()'], { type: 'text/javascript' }));
+        const worker = new Worker(src);
+        const off = canvas.transferControlToOffscreen();
+        sheet.appendChild(canvas);
+
+        // the hero's own settings; the shader takes seven stops
+        const cfg = shader.defaults;
+        const colors = cfg.colors.slice();
+        const stops = cfg.stops.slice();
+        while (colors.length < 7) colors.push(colors[colors.length - 1]);
+        while (stops.length < 7) stops.push([0.97, 1][stops.length - 5]);
+        const values = {};
+        ['order', 'bands', 'detail', 'scale', 'warp', 'contrast', 'angle', 'grain', 'grainScale']
+            .forEach(function (n) { values[n] = cfg[n]; });
+
+        worker.postMessage({
+            canvas: off,
+            epoch: epoch,
+            speed: cfg.speed,
+            vert: shader.vert,
+            frag: window.lite ? shader.frag.replace('i<5', 'i<2') : shader.frag,
+            colors: [].concat.apply([], colors.map(function (c) {
+                const n = parseInt(c.slice(1), 16);
+                return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+            })),
+            stops: stops,
+            values: values
+        }, [off]);
+        return worker;
+    } catch (e) {
+        console.warn('loader liquid:', e);
+        return null;
+    }
+}
+
+/* As the loader dissolves, what is on the first screen rises into place,
+   one piece after another. Only the pieces move, never a wrapper: moving a
+   wrapper would drag the fixed layers inside it out of position. */
+function riseIn() {
+    if (!document.body.animate) return;
+    const picked = [];
+    document.querySelectorAll(
+        '.navbar .logo, .navbar .nav-links, h1, h2, h3, main p, main img, ' +
+        'section p, section img, .work-card, form, .liquid-hero__mark-tilt'
+    ).forEach(function (el) {
+        if (el.closest('.page-loader, .gif-pop__img, .cta-spark__gif') ||
+            el.matches('.gif-pop__img, .cta-spark__gif')) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom < 0 || r.top > window.innerHeight) return;
+        // a piece inside another picked piece already travels with it
+        if (picked.some(function (p) { return p.contains(el); })) return;
+        picked.push(el);
+    });
+    picked.forEach(function (el, i) {
+        // the unicorn does not travel: it fades up where it sits, turning
+        // once on its upright axis as it grows to size
+        if (el.matches('.liquid-hero__mark-tilt')) {
+            el.animate([
+                { opacity: 0, transform: 'perspective(1200px) rotateY(-360deg) scale(0.15)' },
+                { transform: 'perspective(1200px) rotateY(0deg) scale(1)' }
+            ], {
+                duration: 1500,
+                delay: 400,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                fill: 'backwards'
+            });
+            return;
+        }
+        // one keyframe: it ends on whatever the stylesheet already says
+        el.animate([{ opacity: 0, translate: '0 30px', offset: 0 }], {
+            duration: 800,
+            delay: 450 + Math.min(i, 8) * 70,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'backwards'
+        });
+    });
+}
+
 /* ============================================
-   Page loader - the spinning mark shown on first
+   Page loader - the liquid cover shown on first
    load and again while moving between pages
    ============================================ */
 function initPageLoader() {
@@ -724,18 +869,66 @@ function initPageLoader() {
     const loader = document.querySelector('.page-loader');
     if (!loader) { root.classList.remove('is-loading'); return; }
 
-    const MIN_MS = 450;   // keep it up at least this long so it can't flash
     const MAX_MS = 6000;  // failsafe: never trap the visitor behind it
-    const start = performance.now();
     let done = false;
+
+    // the mark is for the first page of a visit only
+    let first = false;
+    try {
+        first = !sessionStorage.getItem('dd-seen');
+        sessionStorage.setItem('dd-seen', '1');
+    } catch (e) {}
+    const mark = loader.querySelector('.page-loader__mark');
+    if (first && mark) {
+        getComputedStyle(mark).opacity;   // settle at 0 so it fades, not pops
+        loader.classList.add('show-mark');
+    }
+    // keep it up at least this long so it can't flash; longer when there
+    // is a logo or logotype to read
+    const arriving = root.classList.contains('is-arriving');
+    const MIN_MS = first ? 1200 : arriving ? 550 : 450;
+
+    // The sheet moves by CSS and the liquid in it is drawn by a worker, so
+    // both stay smooth however busy the page is. This only times them.
+    const still = root.classList.contains('liquid-hero-reduced') ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const now = function () { return performance.timeOrigin + performance.now(); };
+    const epoch = now();
+    let liquid = still ? null : mountLoaderLiquid(loader, epoch);
+
+    // On the homepage the hero behind runs on the same clock while the cover
+    // is up and dissolving, so it is the same picture on both sides.
+    const hero = (window.liquidHero && window.liquidHero.instances || []).filter(function (i) {
+        return i.canvas.classList.contains('liquid-hero__bg');
+    })[0];
+    if (hero && !still) {
+        hero.follow(function () { return (now() - epoch) / 1000 * hero.get('speed'); }, MAX_MS);
+    }
+    let rest = 0;
+    const start = performance.now();
 
     function hide() {
         if (done) return;
         done = true;
-        root.classList.remove('is-loading');
+        root.classList.remove('is-loading', 'is-leaving');
+        if (!still) riseIn();
+        // let go of the hero once the cover is fully gone
+        if (hero && !still) {
+            hero.follow(function () { return (now() - epoch) / 1000 * hero.get('speed'); }, 1200);
+        }
+        // once it has gone, shut the worker down and free its graphics memory
+        if (liquid) rest = setTimeout(function () {
+            liquid.terminate();
+            liquid = null;
+            const canvas = loader.querySelector('.page-loader__liquid');
+            if (canvas) canvas.remove();
+        }, 1100);
     }
 
     function hideWhenReady() {
+        // never lift onto a half-styled page: wait for the main stylesheet
+        const css = document.querySelector('link[href*="site.min.css"]');
+        if (css && !css.sheet && !done) { setTimeout(hideWhenReady, 50); return; }
         const waited = performance.now() - start;
         setTimeout(hide, Math.max(0, MIN_MS - waited));
     }
@@ -750,9 +943,9 @@ function initPageLoader() {
     else if (document.readyState === 'complete') hideWhenReady();
     else window.addEventListener('load', hideWhenReady);
 
-    setTimeout(hide, MAX_MS);   // never trap anyone behind a slow fetch
+    const failsafe = setTimeout(hide, MAX_MS);   // never trap anyone behind a slow fetch
 
-    // Bring it back on the way out, so the spin covers the page swap.
+    // Bring it back on the way out, so the liquid covers the page swap.
     document.addEventListener('click', function (e) {
         const link = e.target.closest && e.target.closest('a[href]');
         if (!link || e.defaultPrevented) return;
@@ -771,8 +964,19 @@ function initPageLoader() {
 
         e.preventDefault();
         done = false;
-        root.classList.add('is-loading');
-        setTimeout(function () { location.href = url.href; }, 320);
+        clearTimeout(failsafe);
+        // tells the next page to open with the logotype already showing
+        try { sessionStorage.setItem('dd-nav', '1'); } catch (err) {}
+        root.classList.add('is-loading', 'is-leaving');
+        // Run the flow so it reaches 0 as we leave: that is the still the
+        // next page opens on, and where its own liquid carries on from.
+        clearTimeout(rest);
+        if (liquid) liquid.postMessage({ epoch: now() + 760 });
+        else if (!still) liquid = mountLoaderLiquid(loader, now() + 760);
+        // if the new page never arrives, do not sit here drawing
+        setTimeout(function () { done = false; hide(); }, MAX_MS);
+        // wait for the liquid to cover the screen (fade and logotype swipe in CSS)
+        setTimeout(function () { location.href = url.href; }, still ? 220 : 760);
     });
 
     // Coming back via the browser's back/forward cache
@@ -1258,9 +1462,9 @@ function initPhotoStickers() {
         // a set of three lands spread out rather than bunched, and they are
         // all one size: the sizes used to vary a little from slot to slot,
         // which just read as one sticker being smaller than the others.
-        { x: -14,  y: 10,  w: 46, r: -15, rate: 0.62, spin: -30, turn: -6 },
-        { x: 112,  y: 48,  w: 46, r: 13,  rate: 0.90, spin: 38,  turn: 5 },
-        { x: 12,   y: 102, w: 46, r: 18,  rate: 0.34, spin: -22, turn: -8 },
+        { x: -110, y: 22,  w: 70, r: -15, rate: 0.62, spin: -30, turn: -6 },
+        { x: 210,  y: 45,  w: 70, r: 13,  rate: 0.90, spin: 38,  turn: 5 },
+        { x: -85,  y: 62,  w: 70, r: 18,  rate: 0.34, spin: -22, turn: -8 },
         { x: 98,   y: 92,  w: 36, r: -9,  rate: 0.50, spin: -20, turn: 6 },
         { x: 4,    y: 96,  w: 40, r: 18,  rate: 0.74, spin: 26,  turn: -4 },
         { x: 54,   y: -12, w: 34, r: -7,  rate: 0.46, spin: 34,  turn: 7 },
@@ -2922,6 +3126,8 @@ try {
     // Paused by scroll position (see setFrozen). Separate from isReduced(),
     // which is the visitor's own persisted motion preference.
     var frozen = false;
+    // set by follow(): where to read the time from, instead of counting it
+    var lead = null, leadTimer = 0;
 
     // Pointer state: mx/my follow the cursor (eased), amt fades the effect in/out.
     var mx = 0, my = 0, tmx = 0, tmy = 0, amt = 0, tAmt = 0;
@@ -2960,7 +3166,7 @@ try {
     function frame(now) {
       var dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      if (!isReduced()) clock += dt * cfg.speed;
+      if (!isReduced()) clock = lead ? lead() : clock + dt * cfg.speed;
 
       mx += (tmx - mx) * cfg.pointerEase;
       my += (tmy - my) * cfg.pointerEase;
@@ -3018,6 +3224,12 @@ try {
     return {
       // the canvas this instance draws, so other scripts can find it
       canvas: canvas,
+      // run on another clock for `ms`, then carry on from wherever it got to
+      follow: function (fn, ms) {
+        lead = fn;
+        clearTimeout(leadTimer);
+        leadTimer = setTimeout(function () { lead = null; }, ms);
+      },
       // read a param's current value, e.g. hero.get('warp')
       get: function (name) { return cfg[name]; },
       // Live-tweak a numeric param, e.g. hero.set('order', 0.9).
@@ -3068,6 +3280,7 @@ try {
     };
   }
 
+  liquidHero.shader = { vert: VERT, frag: FRAG, defaults: DEFAULTS };
   global.liquidHero = liquidHero;
 
   // Auto-mount any <canvas data-liquid-hero>, and wire up any
@@ -3635,8 +3848,8 @@ try {
            square is fully hidden), then 1 a tenth of a screen later. The
            fade therefore happens behind the card, never in view. */
         if (!firstFrame || !firstFrame.isConnected) {
-            /* the homepage work is the work deck now; its first slide is
-               full-screen, so it covers the square the same way a card did */
+            /* the homepage work is the work deck; its first card is nearly
+               full-screen, so it covers the square the same way */
             firstFrame = document.querySelector('.page-home .work-deck__slide');
         }
         let out = 0;
@@ -4183,84 +4396,6 @@ try {
     const deck = document.querySelector('[data-work-deck]');
     if (!deck) return;
 
-    /* the work backdrop is the homepage's liquid gradient, recoloured as the
-       slides hand over. One canvas serves the whole deck. */
-    const liquidCanvas = document.createElement('canvas');
-    liquidCanvas.className = 'work-deck__liquid';
-    liquidCanvas.setAttribute('aria-hidden', 'true');
-    deck.parentElement.setAttribute('data-liquid-watch', '');
-    deck.parentElement.insertBefore(liquidCanvas, deck);
-    let liquid = null;
-    let liquidKey = '';
-    function deckShade(hex, toHex, t) {
-        const a = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
-        const b = [1, 3, 5].map(function (i) { return parseInt(toHex.substr(i, 2), 16); });
-        return '#' + a.map(function (v, i) {
-            return Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0');
-        }).join('');
-    }
-    function lerpHex(a, b, t) {
-        return deckShade(a, b, t);
-    }
-    function paletteFor(brands) {
-        const a = brands[0], b = brands[1] || a, c = brands[2] || b;
-        return [deckShade(a, '#000000', 0.3), a, deckShade(b, '#000000', 0.12), b,
-                c, deckShade(c, '#000000', 0.22), deckShade(a, '#000000', 0.36)];
-    }
-    /* the photo layer is only shown while the deck is on screen, so it does
-       not carry on over the rest of the page */
-    if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (entries) {
-            document.documentElement.classList.toggle('work-deck-on', entries[0].isIntersecting);
-        }).observe(deck);
-    }
-
-    /* the handover: from the moment the next slide starts to arrive until it
-       is HANDOVER of the way up, the outgoing title and tags fade out, the
-       incoming ones fade in, and the liquid moves from the old brand colour to
-       the new one. Everything follows that one scroll progress. */
-    const HANDOVER = 0.7;
-    let liveQueued = false;
-    function brandsOf(s) {
-        const out = [];
-        ['--brand', '--brand2', '--brand3'].forEach(function (name) {
-            const v = (s.style.getPropertyValue(name) || '').trim();
-            if (/^#[0-9a-f]{6}$/i.test(v)) out.push(v);
-        });
-        return out.length ? out : ['#FC6935'];
-    }
-    function markLive() {
-        liveQueued = false;
-        deck.classList.add('work-deck-js');
-        const list = deck.querySelectorAll('.work-deck__slide');
-        const vh = window.innerHeight || 1;
-        let k = -1;
-        list.forEach(function (s, i) { if (s.getBoundingClientRect().top < vh - 1) k = i; });
-        if (k < 0) return;
-        const top = list[k].getBoundingClientRect().top;
-        const p = Math.min(1, Math.max(0, 1 - top / vh));
-        const m = Math.min(1, p / HANDOVER);
-        const live = p >= HANDOVER ? k : Math.max(0, k - 1);
-        list.forEach(function (s, i) { s.classList.toggle('is-live', i === live); });
-        const inBrands = brandsOf(list[k]);
-        const outBrands = k > 0 ? brandsOf(list[k - 1]) : inBrands;
-        const from = paletteFor(outBrands), to = paletteFor(inBrands);
-        const colors = to.map(function (c, i) { return lerpHex(from[i], c, m); });
-        const key = colors.join();
-        if (key === liquidKey) return;
-        liquidKey = key;
-        return; // the liquid background is off; the work backdrop is the mockup photo
-        if (!liquid && window.liquidHero) liquid = window.liquidHero(liquidCanvas, { colors: colors, stops: [0.12, 0.3, 0.45, 0.6, 0.75, 0.88, 1.0] });
-        else if (liquid) liquid.setColors(colors);
-    }
-    function queueLive() {
-        if (liveQueued) return;
-        liveQueued = true;
-        requestAnimationFrame(markLive);
-    }
-    window.addEventListener('scroll', queueLive, { passive: true });
-    window.addEventListener('resize', queueLive);
-
     const LIMIT = parseInt(deck.getAttribute('data-limit'), 10) || 0;
     const FEATURED = deck.hasAttribute('data-featured-only');
 
@@ -4276,8 +4411,7 @@ try {
     })();
     const STILL_ONLY = !!window.lite || reduced;
 
-    const STILL_W = window.lite ? 800 : 1000;
-    const BACKDROP_W = window.lite ? 900 : 1400;
+    const STILL_W = window.lite ? 900 : 1800;
 
     function assetUrl(ref) {
         if (!ref) return '';
@@ -4304,26 +4438,12 @@ try {
         return d.innerHTML;
     }
 
+    /* one card per project: the clip (or still) edge to edge, with its
+       category pills pinned to the bottom left. No visible title; the name
+       is the link's label for screen readers. */
     function slide(p) {
         const still = p.cardStill && p.cardStill.asset;
         if (!still) return '';
-        /* the backdrop is a different picture from the card: the first project
-           image that is not the card still (media rows, hero, then the hover) */
-        /* a real application shot over a logo, swatch or type specimen: the
-           alt text the Studio carries decides which is which */
-        const LOGOISH = /logo|mark|palette|colou?r|typeface|type|font|icon|swatch|specimen|symbol|stamp/i;
-        const MOCKISH = /mock|shop|box|bag|wall|sign|cup|cap|shirt|tee|label|pack|hoard|poster|menu|bottle|store|print|card|station|on a|on the|applied|in use|worn|carry|building|van|car/i;
-        const pool = [].concat(p.rows || [], p.hero ? [p.hero] : [],
-            (p.cardHover && p.cardHover.image) ? [p.cardHover.image] : [])
-            .filter(function (i) { return i && i.ref && i.ref !== still._ref; });
-        let backRef = still._ref, best = -Infinity;
-        pool.forEach(function (i) {
-            const alt = i.alt || '';
-            const score = (MOCKISH.test(alt) ? 2 : 0) - (LOGOISH.test(alt) ? 2 : 0);
-            if (score > best) { best = score; backRef = i.ref; }
-        });
-        /* a backdrop picked by hand in the Studio always wins */
-        if (p.backdrop && p.backdrop.ref) backRef = p.backdrop.ref;
 
         const hover = p.cardHover || {};
         const stillUrl = imgUrl(still._ref, STILL_W);
@@ -4332,12 +4452,12 @@ try {
             : stillUrl;
 
         let media =
-            '<img class="work-deck__still" src="' + esc(stillUrl) +
+            '<img class="work-deck__media" src="' + esc(stillUrl) +
             '" alt="" loading="lazy" decoding="async">';
 
         if (!STILL_ONLY && hover.videoPath) {
             media =
-                '<video class="work-deck__video" muted loop playsinline' +
+                '<video class="work-deck__media" muted loop playsinline' +
                 ' preload="none" aria-hidden="true" tabindex="-1"' +
                 ' data-src="' + esc(videoUrl(hover.videoPath)) + '"' +
                 ' poster="' + esc(poster) + '"></video>';
@@ -4348,119 +4468,50 @@ try {
             return cat ? '<span class="tag">' + esc(cat.label) + '</span>' : '';
         }).join('');
 
-        /* the project's own brand colour, set in the Studio as a hex value; the
-           deck falls back to the site orange when it is empty */
-        const brands = (p.brandColors || []).filter(function (h) { return /^#[0-9a-f]{6}$/i.test(h); }).slice(0, 3);
-        const brandStyle = brands.map(function (h, i) { return '--brand' + (i ? i + 1 : '') + ':' + h; }).join(';');
-        return '<a class="work-deck__slide"' + (brandStyle ? ' style="' + brandStyle + '"' : '') + ' href="' + esc(caseUrl(p.slug)) + '">' +
-            '<span class="work-deck__backdrop" aria-hidden="true">' +
-                '<img src="' + esc(imgUrl(backRef, BACKDROP_W)) +
-                '" alt="" loading="lazy" decoding="async">' +
+        return '<a class="work-deck__slide" href="' + esc(caseUrl(p.slug)) +
+            '" aria-label="' + esc(p.title).replace(/"/g, '&quot;') + '">' +
+            media +
+            '<span class="work-deck__bar">' + tags +
+                '<span class="tag work-deck__view">View' +
+                    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor"' +
+                    ' stroke-width="1.75" aria-hidden="true">' +
+                    '<path d="M3 13 13 3M5 3h8v8"/></svg>' +
+                '</span>' +
             '</span>' +
-            '<div class="work-deck__stage">' +
-                '<h2 class="work-deck__title">' + esc(p.title) + '</h2>' +
-                '<div class="work-deck__square">' + media + '</div>' +
-                '<div class="work-deck__tags">' + tags + '</div>' +
-            '</div>' +
         '</a>';
     }
 
-    /* Two observers, because loading early and playing early are not the
-       same thing. The loader runs a screen ahead so the clip has usually
-       buffered by the time its slide arrives; the player only runs for a
-       slide that is actually on screen, so at most one clip decodes at a
-       time rather than three. */
-    function ensureSrc(video) {
-        if (video && !video.getAttribute('src')) {
-            video.src = video.getAttribute('data-src');
-        }
-    }
-
-    /* Load a slide's clip a screen early. Deciding what should *play* is
-       not this observer's job: once a slide has stuck, it stays in the
-       viewport even with later slides painted over it, so an intersection
-       test says "visible" for every buried slide at once. That had all
-       four clips decoding together. Playback belongs to the stack pass
-       below, which knows the order. */
+    /* a clip loads a screen early and only plays while its card is in view */
     function watch() {
         if (STILL_ONLY || !window.IntersectionObserver) return;
 
         const loader = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (!entry.isIntersecting) return;
-                ensureSrc(entry.target.querySelector('.work-deck__video'));
-                loader.unobserve(entry.target);
+                const v = entry.target;
+                if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
+                loader.unobserve(v);
             });
         }, { rootMargin: '100% 0px' });
 
-        deck.querySelectorAll('.work-deck__slide').forEach(function (s) {
-            loader.observe(s);
+        const player = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                const v = entry.target;
+                if (!entry.isIntersecting) { v.pause(); return; }
+                if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
+                const playing = v.play();
+                if (playing && playing.catch) playing.catch(function () { /* poster stays */ });
+            });
+        });
+
+        deck.querySelectorAll('video.work-deck__media').forEach(function (v) {
+            loader.observe(v);
+            player.observe(v);
         });
     }
 
-    /* Which clip plays. The stacking itself is pure CSS sticky (see the
-       comment on .work-deck__slide) - nothing here touches the geometry,
-       because the covered slide has to stay exactly where it is.
-
-       One clip at rest, two through a transition: the slide on top and
-       the one climbing over it. Everything buried stays paused. An
-       intersection test cannot do this: a stuck slide stays inside the
-       viewport with later slides painted over it, so it reports every
-       buried slide as visible, which had four clips decoding at once. */
-    function playback() {
-        if (STILL_ONLY || !window.requestAnimationFrame) return;
-
-        const slides = Array.prototype.slice.call(
-            deck.querySelectorAll('.work-deck__slide'));
-        if (!slides.length) return;
-
-        let ticking = false;
-
-        function update() {
-            ticking = false;
-            const vh = window.innerHeight || 1;
-
-            const deckTop = deck.getBoundingClientRect().top;
-            const H = slides[0].offsetHeight || vh;
-            const inDeck = deckTop < vh && deckTop + H * slides.length > 0;
-            const front = Math.max(0,
-                Math.min(slides.length - 1, Math.floor(-deckTop / H)));
-
-            for (let i = 0; i < slides.length; i++) {
-                const video = slides[i].querySelector('.work-deck__video');
-                if (!video) continue;
-
-                /* the climb only counts once it has actually appeared */
-                const climbing = i === front + 1 && (deckTop + i * H) < vh;
-                const wanted = inDeck && (i === front || climbing);
-
-                if (wanted) {
-                    ensureSrc(video);
-                    if (video.paused && video.dataset.blocked !== '1') {
-                        const playing = video.play();
-                        if (playing && playing.catch) {
-                            playing.catch(function () { video.dataset.blocked = '1'; });
-                        }
-                    }
-                } else if (!video.paused) {
-                    video.pause();
-                }
-            }
-        }
-
-        function onScroll() {
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(update);
-        }
-
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
-        update();
-    }
-
     const QUERY = '*[_type == "project" && defined(slug.current)] | order(order asc) {' +
-        'title, "slug": slug.current, categories, featured, cardStill, cardHover, brandColors, "hero": hero.image{"ref": asset._ref, alt}, "rows": blocks[_type == "mediaRow"].items[].image{"ref": asset._ref, alt}, "backdrop": backdrop{"ref": asset._ref, alt}}';
+        'title, "slug": slug.current, categories, featured, cardStill, cardHover}';
 
     fetch('https://' + SANITY.projectId + '.' + SANITY_HOST + '/v' + SANITY.apiVersion +
         '/data/query/' + SANITY.dataset + '?query=' + encodeURIComponent(QUERY))
@@ -4479,14 +4530,8 @@ try {
             if (LIMIT) list = list.slice(0, LIMIT);
             if (!list.length) return;
 
-            deck.innerHTML = list.map(slide).join('') +
-                /* the last slide has nothing following it to cover it, so
-                   without this it is the only one that flashes past instead
-                   of holding for a screen (see .work-deck__tail) */
-                '<div class="work-deck__tail" aria-hidden="true"></div>';
+            deck.innerHTML = list.map(slide).join('');
             watch();
-            playback();
-            markLive();
         })
         .catch(function (e) {
             console.error('site.js: work-deck', e);

@@ -320,18 +320,25 @@ h4 {
     --color-gray-placeholder: #E9E9F0;
 }
 
+/* the navbar blends in difference on every page, so it stays white even on
+   light pages: the blend turns it dark over white. Off while the menu is
+   open, whose sheet has its own colours */
+html:not(.menu-open) .navbar {
+    mix-blend-mode: difference;
+}
+
 html:not(.menu-open) .theme-light .navbar:not(.is-solid) .logo,
 html:not(.menu-open) .theme-light .navbar:not(.is-solid) .nav-link-cycle,
 html:not(.menu-open) .theme-light .navbar:not(.is-solid) .nav-links a {
-    color: var(--page-ink);
+    color: #fff;
 }
 
 html:not(.menu-open) .theme-light .navbar:not(.is-solid) .logo-mark {
-    filter: brightness(0);
+    filter: brightness(0) invert(1);
 }
 
 html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle span {
-    background-color: var(--page-ink);
+    background-color: #fff;
 }
 
 
@@ -1113,10 +1120,53 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     }
 }
 
-/* Text-only band: the heading sits above its paragraphs, both at the
-   band's own edge (--page-inset, via .cs-band .container). */
+/* Text-only band: the heading on the left, its paragraphs beside it in
+   a column twice as wide. Starts at the band's own edge (--page-inset,
+   via .cs-band .container). */
 .cs-prose {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: clamp(var(--space-lg), 4vw, var(--space-2xl));
+    align-content: start;
+    align-items: start;
     margin-block: var(--space-sm);
+}
+
+/* spans every paragraph row, so a second paragraph does not drop below
+   the heading */
+.cs-prose > h2 {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+}
+
+.cs-prose > p {
+    grid-column: 2;
+}
+
+/* larger copy and no 68ch cap, so it fills its column */
+.cs-band .cs-prose > p {
+    max-width: none;
+    font-size: var(--fs-4);
+    line-height: 1.4;
+}
+
+@media (max-width: 860px) {
+    .cs-prose {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cs-prose > h2 {
+        grid-row: auto;
+        margin-bottom: var(--space-sm);
+    }
+
+    .cs-prose > p {
+        grid-column: 1;
+    }
+
+    .cs-band .cs-prose > p {
+        font-size: var(--fs-5);
+    }
 }
 
 /* One measure and one rhythm for band copy, whether it has an image
@@ -2474,62 +2524,128 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 }
 
 /* ==================================================================
-   PAGE LOADER - spinning mark, stepped to 12 fps
+   PAGE LOADER - liquid dissolve and logotype swipe
    ==================================================================
    Hidden by default so the site is never stuck behind it if JS fails.
    A one-line script in <head> adds .is-loading to <html> before first
-   paint; initPageLoader() in main.js clears it on load and puts it
-   back when you click through to another page.
+   paint; initPageLoader() in site.js clears it on load (the liquid washes
+   up and off) and puts it back when you click through to another page.
    ================================================================== */
 .page-loader {
+    --swipe: cubic-bezier(0.76, 0, 0.24, 1);
     position: fixed;
     inset: 0;
     z-index: 9999;
     display: grid;
     place-items: center;
-    /* always black, on every page - not --page-bg, which is white on the
-       light pages and left the off-white mark invisible */
-    background-color: var(--color-black);
-    perspective: 800px;              /* the mark turns in depth, not flat */
-    opacity: 0;
+    overflow: hidden;
     visibility: hidden;
+    opacity: 0;
     pointer-events: none;
-    transition: opacity 0.45s var(--transition-smooth),
-        visibility 0s linear 0.45s;
+    /* dissolves away once the logotype has mostly left */
+    transition: opacity 0.6s ease 0.3s, visibility 0s linear 0.9s;
 }
 
 .is-loading .page-loader {
-    opacity: 1;
     visibility: visible;
+    opacity: 1;
     pointer-events: auto;
-    transition: opacity 0.25s var(--transition-smooth);
+    transition: none;
 }
 
+/* on the way out the liquid dissolves in over the page you are leaving */
+.is-leaving .page-loader { animation: ddFadeIn 0.45s ease both; }
+
+/* The liquid: a still from the hero's shader. It shows until the live
+   canvas below is drawing, and where that cannot run. */
+.page-loader__wave {
+    position: absolute;
+    inset: 0;
+    background: url(../assets/images/loader-liquid.jpg) center / cover #313187;
+}
+
+/* the same shader, drawing live (see loaderLiquidWorker in site.js) */
+.page-loader__liquid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* The mark shows once, on the first page of a visit (.show-mark, set by
+   initPageLoader). */
 .page-loader__mark {
+    position: relative;
     width: clamp(84px, 12vw, 150px);
     height: auto;
-    transform-style: preserve-3d;
-
-    /* 12 discrete frames per turn, one turn per 1.2s */
-    animation: ddLoaderSpin 1.2s steps(12, end) infinite;
+    /* soft shadow so the cream mark holds over the bright bands */
+    filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.35));
+    opacity: 0;
 }
 
-/* Y-axis turn, same axis as the hero's extruded model, with a small
-   fixed X tilt so the bevel catches. Runs 15deg -> 375deg rather than
-   0 -> 360 so no frame lands exactly on 90 or 270, where a flat plane
-   would be edge-on and vanish. */
-@keyframes ddLoaderSpin {
-    from { transform: rotateX(-10deg) rotateY(15deg); }
-    to   { transform: rotateX(-10deg) rotateY(375deg); }
+.page-loader.show-mark .page-loader__mark { transition: opacity 0.25s linear; }
+
+.is-loading:not(.is-leaving) .page-loader.show-mark .page-loader__mark {
+    opacity: 1;
+    transition: opacity 0.35s linear;
 }
+
+/* The logotype swipes up into place from its own baseline, holds while the
+   page changes, then carries on up and out. */
+.page-loader__type {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    /* about half the screen, never too small to read on a phone */
+    width: min(86%, max(280px, 48vw));
+    height: auto;
+    filter: brightness(0) invert(1);   /* indigo artwork turned white... */
+    mix-blend-mode: difference;        /* ...so it inverts the liquid under it */
+    translate: -50% -100%;
+    clip-path: inset(100% 0 0 0);
+}
+
+.is-arriving .page-loader__type {
+    transition: translate 0.5s var(--swipe), clip-path 0.5s var(--swipe);
+}
+
+.is-loading.is-arriving:not(.is-leaving) .page-loader__type {
+    translate: -50% 0;
+    clip-path: inset(0 0 0 0);
+    transition: none;
+}
+
+.is-leaving .page-loader__type { animation: ddTypeUp 0.5s var(--swipe) 0.2s both; }
+
+@keyframes ddTypeUp {
+    from { translate: -50% 100%; clip-path: inset(0 0 100% 0); }
+    to   { translate: -50% 0;    clip-path: inset(0 0 0 0); }
+}
+
+@keyframes ddFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* fixed layers cannot paint the reserved scrollbar gutter, so the root
+   colours it while the screen is held under the liquid */
+html.is-loading:not(.is-leaving) { background-color: #313187; }
 
 /* don't let the page scroll behind the overlay */
 .is-loading body { overflow: hidden; }
 
+/* Reduced motion: a short plain fade, no logotype */
 @media (prefers-reduced-motion: reduce) {
-    .page-loader__mark { animation: none; }
-    .page-loader { transition: opacity 0.2s linear; }
+    .page-loader { transition: opacity 0.2s linear, visibility 0s linear 0.2s; }
+    .is-leaving .page-loader { animation-duration: 0.2s; }
+    .page-loader .page-loader__type { display: none; }
 }
+
+/* same again for the site's own motion toggle */
+.liquid-hero-reduced .page-loader { transition: opacity 0.2s linear, visibility 0s linear 0.2s; }
+.liquid-hero-reduced.is-leaving .page-loader { animation-duration: 0.2s; }
+.liquid-hero-reduced .page-loader .page-loader__type { display: none; }
 
 /* ==================================================================
    WORK CATEGORY TAGS + FILTER BAR
@@ -5455,212 +5571,129 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
    css/work-deck.css
    ====================================================================== */
 /* ============================================================
-   WORK DECK - the homepage portfolio, one project per screen.
+   WORK DECK - the homepage portfolio, after toogallus.com: a column of
+   large video cards, almost the full width, a small gap between them, and
+   the site's own category pills pinned to each card's bottom left while
+   the card scrolls past (the navbar owns the top). No titles. Built by js/site.js (initWorkDeck):
 
-   Composition after MIUX Studio's work list: the project's own mockup
-   darkened behind, its clip looping in a square in the middle, the title
-   on the left, the category tags stacked and right aligned on the right.
-
-   Built by js/work-deck.js from Sanity, one <a> per featured project:
-
-       <a class="work-deck__slide" href="/work/<slug>">
-         <span class="work-deck__backdrop"><img></span>
-         <div class="work-deck__stage">
-           <h2 class="work-deck__title">Title</h2>
-           <div class="work-deck__square"><video></div>
-           <div class="work-deck__tags"><span class="tag">..</span></div>
-         </div>
+       <a class="work-deck__slide" href="/work/<slug>" aria-label="Title">
+         <video class="work-deck__media">
+         <span class="work-deck__bar"><span>..</span>
+           <span class="work-deck__view">View</span></span>
        </a>
-
-   The whole slide is the link, so the title, the tags and the clip are
-   all the same target and there is only one tab stop per project.
    ============================================================ */
 
 .work-deck {
-    /* above the hero's logo and the divider phrase, as the old grid was,
-       so the slides cover them as the projects come in */
+    /* above the hero's logo and the divider phrase */
     position: relative;
     z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: 0 var(--page-inset) var(--space-md);
 }
 
-/* Scroll room under the last slide, so it gets the same one screen of
-   hold the others get while being covered. Padding on the deck does not
-   do this - sticky measures against the content box, so padding is not
-   included - hence a plain filler as tall as a slide. js/work-deck.js
-   appends it; it is empty and only there to be scrolled through. */
-.work-deck__tail {
-    height: 100vh;
-    height: 100svh;
-    pointer-events: none;
-}
-
-/* ── one project, one screen, stacked ────────────────────── */
-/* Each slide pins to the top of the window and the next one slides up
-   over it, the way the old cards stacked. Sticky does the holding: a
-   later sibling paints over an earlier one, and every slide is opaque
-   right across, so the incoming slide hides the one behind it.
-
-   The covered slide is left exactly as it is - not scaled, not dimmed.
-   Scaling it pulled it off the edges and showed black around a
-   full-bleed image, which is the one thing this section cannot do. */
 .work-deck__slide {
-    position: sticky;
-    top: 0;
-    display: grid;
-    align-items: center;
-    min-height: 100vh;
-    min-height: 100svh;
-    overflow: hidden;
-    /* keeps the blurred backdrop and its overlay off the next slide */
-    isolation: isolate;
-    text-decoration: none;
-    color: var(--page-ink);
-}
-
-/* ── the darkened mockup behind ──────────────────────────── */
-.work-deck__backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    /* brand orange shows through the photo: overlay keeps its colours
-       vivid where they sit on the orange, instead of greying them out */
-    background-color: var(--brand, var(--color-orange));
-}
-
-.work-deck__backdrop img {
-    mix-blend-mode: overlay;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    /* scaled up first so the blur never shows its own soft edges */
-    transform: scale(1.12);
-    /* "a darker version": blurred so it recedes and reads as ground
-       rather than as a second image competing with the square, then
-       pulled down in brightness - but not so far that the mockup stops
-       being recognisable, which is the point of showing it */
-    filter: blur(26px) brightness(0.9) saturate(1.15);
-}
-
-/* Vignette. Without it the blurred mockup still fights the title and the
-   tags at the edges, where it is brightest. Kept light: any heavier and
-   the backdrop turns into flat brown mush. */
-.work-deck__backdrop::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(circle at 50% 50%,
-            rgba(12, 12, 12, 0) 0%,
-            rgba(12, 12, 12, 0.45) 85%),
-        linear-gradient(to top,
-            rgba(12, 12, 12, 0.55) 0%,
-            rgba(12, 12, 12, 0) 40%);
-}
-
-/* ── the three-part stage ────────────────────────────────── */
-/* Equal outer columns with the square in the middle one, so the square
-   stays centred in the window however long the title or the tags get. */
-.work-deck__stage {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(1.5rem, 4vw, 4rem);
-    width: 100%;
-    padding-inline: var(--page-inset);
-}
-
-/* ── title, left ─────────────────────────────────────────── */
-.work-deck__title {
-    justify-self: start;
-    max-width: 11ch;
-    margin: 0;
-    font-family: var(--font-marker);   /* Plantin */
-    font-size: var(--fs-3);
-    font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    /* the global h1-h4 rule sets caps; the deck reads as sentence case,
-       like the rest of the display type on the site */
-    text-transform: none;
-    color: var(--page-ink);
-    transition: color 0.3s var(--transition-smooth);
-}
-
-.work-deck__slide:focus-visible .work-deck__title {
-    color: var(--color-orange);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    height: 94vh;
+    height: 94svh;
+    /* clip, not hidden: hidden would stop the bar from sticking */
+    overflow: clip;
+    background-color: var(--color-gray-placeholder);
 }
 
 .work-deck__slide:focus-visible {
     outline: 2px solid var(--color-orange);
-    outline-offset: -2px;
+    outline-offset: 2px;
 }
 
-/* ── the square, middle ──────────────────────────────────── */
-/* Same idea as the index intro's square: one square holding the moving
-   thing, everything else sitting around it. */
-.work-deck__square {
-    position: relative;
-    width: min(46vh, 40vw);
-    aspect-ratio: 1;
-    overflow: hidden;
-    background-color: var(--color-gray-placeholder);
-    /* lifts it off the blurred ground so the edge reads as an edge */
-    box-shadow: 0 2.5rem 5rem rgba(0, 0, 0, 0.55);
-}
-
-.work-deck__video,
-.work-deck__still {
-    display: block;
+.work-deck__media {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-/* ── tags, right, stacked ────────────────────────────────── */
-.work-deck__tags {
-    justify-self: end;
+.work-deck__bar {
+    position: sticky;
+    bottom: var(--space-md);
+    z-index: 1;
+    /* the bar spans the card: pills on the left, View pushed to the right */
+    align-self: stretch;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    flex-wrap: wrap;
+    /* stretch keeps View the same height as the pills beside it */
+    align-items: stretch;
     gap: 0.5rem;
+    margin: var(--space-md);
 }
 
-/* the site's pill, unchanged in shape - only the stacking is new.
-   Orange on both counts, as the homepage labels have always been. */
+/* the site's pill, outline only. The bar is blended as a whole: it is
+   sticky, so a blend on the pills inside it would have nothing to mix with */
+.work-deck__bar {
+    mix-blend-mode: difference;
+}
+
 .work-deck .tag {
-    color: var(--color-orange);
-    border-color: var(--color-orange);
+    color: #fff;
+    border-color: #fff;
+    background: none;
 }
 
-/* ── phones ──────────────────────────────────────────────── */
+.work-deck .work-deck__view {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-left: auto;
+    /* trimming is for plain text; with the arrow beside it, flex centres */
+    text-box: normal;
+    line-height: 1;
+    padding-block: 0;
+    min-height: calc(1cap + 1.1em + 2px);
+}
+
+.work-deck__slide:hover .work-deck__view,
+.work-deck__slide:focus-visible .work-deck__view {
+    background: #fff;
+    color: #000;
+}
+
+/* each card widens to full as it scrolls in, where the browser can */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        @keyframes deckWiden {
+            from { scale: 0.8; }
+            to { scale: 1; }
+        }
+
+        .work-deck__slide {
+            animation: deckWiden linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 100%;
+        }
+    }
+}
+
 @media (max-width: 760px) {
-    .work-deck__stage {
-        /* one column: title, square, tags. The square takes the width
-           and the tags stay right aligned under it. */
-        grid-template-columns: minmax(0, 1fr);
-        gap: clamp(1.25rem, 5vw, 2rem);
-        padding-block: clamp(3rem, 12vh, 5rem);
+    .work-deck {
+        gap: var(--space-md);
     }
 
-    .work-deck__title {
-        justify-self: start;
-        max-width: none;
-        font-size: var(--fs-4);
+    .work-deck__bar {
+        bottom: 0.75rem;
+        margin: 0.75rem;
     }
 
-    .work-deck__square {
-        width: 100%;
-        box-shadow: none;
-    }
-
-    .work-deck__tags {
-        justify-self: end;
+    .work-deck__slide {
+        height: auto;
+        aspect-ratio: 4 / 5;
     }
 }
-
-/* ── reduced motion ──────────────────────────────────────── */
-/* js/work-deck.js does not build a <video> at all when motion is off or
-   the visitor is on a phone, so there is nothing to pause here. */
 
 /* ======================================================================
    css/projects-grid.css
@@ -5917,212 +5950,100 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     .abm-cards .work-card__tags { transition: none; }
 }
 
-/* ── backdrop fades in as each slide arrives ─────────────── */
-@property --bg-in {
-    syntax: "<number>";
-    inherits: true;
-    initial-value: 1;
-}
-
-@supports (animation-timeline: view()) {
-    @keyframes deckBgIn {
-        from { --bg-in: 0; }
-        to { --bg-in: 1; }
-    }
-
-}
-
-
-/* the photo layer is only there while the deck is on screen (js/site.js) */
-.work-deck__backdrop {
-    transition: opacity 0.25s ease;
-}
-
-html:not(.work-deck-on) .work-deck__backdrop {
-    opacity: 0;
-}
-
-/* the title and tags go with the photo layer, just as quickly */
-.work-deck__title,
-.work-deck__tags {
-    transition: color 0.3s var(--transition-smooth), opacity 0.25s ease;
-}
-
-html:not(.work-deck-on) .work-deck__title,
-html:not(.work-deck-on) .work-deck__tags {
-    opacity: 0;
-}
-
-/* the title and tags stay where they sit on screen as their slide arrives:
-   each one is moved back by exactly the distance its slide has still to
-   travel, so only the background and the photo layer move */
-@supports (animation-timeline: view()) {
-    @keyframes deckFollow {
-        from { translate: 0 -100svh; }
-        to { translate: 0 0; }
-    }
-
-    .work-deck__slide {
-        view-timeline-name: --deck-slide;
-        view-timeline-axis: block;
-    }
-
-    .work-deck__title,
-    .work-deck__tags {
-        animation: deckFollow linear both;
-        animation-timeline: --deck-slide;
-        animation-range: entry 0% entry 100%;
-    }
-}
-
-/* a title and its tags are only shown on the slide that is arriving or
-   on screen; the one before it has already gone (js/site.js markLive) */
-.work-deck-js:has(.is-live) .work-deck__slide:not(.is-live) .work-deck__title,
-.work-deck-js:has(.is-live) .work-deck__slide:not(.is-live) .work-deck__tags {
-    opacity: 0;
-}
-
-.work-deck-js .work-deck__slide.is-live .work-deck__title,
-.work-deck-js .work-deck__slide.is-live .work-deck__tags {
-    transition: opacity 0.15s ease;
-}
-
-/* the work backdrop is a liquid gradient built from the project's own
-   brand colour (--brand, set per slide; the site orange when empty),
-   in place of the blurred photo */
-.work-deck__backdrop img {
-    display: none;
-}
-
-.work-deck__backdrop {
-    overflow: hidden;
-    background-color: var(--brand, var(--color-orange));
-}
-
-.work-deck__backdrop::before {
-    content: '';
-    position: absolute;
-    inset: -20%;
-    background:
-        radial-gradient(circle at 25% 30%,
-            color-mix(in oklab, var(--brand, var(--color-orange)) 55%, white) 0%, transparent 45%),
-        radial-gradient(circle at 75% 65%,
-            color-mix(in oklab, var(--brand, var(--color-orange)) 45%, black) 0%, transparent 50%),
-        radial-gradient(circle at 60% 20%,
-            color-mix(in oklab, var(--brand, var(--color-orange)) 70%, white) 0%, transparent 40%);
-    filter: blur(40px);
-    animation: deckLiquid 14s ease-in-out infinite alternate;
-}
-
-@keyframes deckLiquid {
-    0%   { transform: translate3d(-4%, -3%, 0) scale(1); }
-    50%  { transform: translate3d(3%, 4%, 0) scale(1.08) rotate(4deg); }
-    100% { transform: translate3d(-2%, 3%, 0) scale(1.02) rotate(-3deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .work-deck__backdrop::before { animation: none; }
-}
-
-/* the work deck uses the homepage liquid gradient (js/site.js, initWorkDeck),
-   recoloured per slide; the photo backdrop is no longer drawn */
-.work-deck__liquid {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-}
-
-html.work-deck-on .work-deck__liquid {
-    opacity: 1;
-}
-
-.work-deck__backdrop {
-    background-color: transparent;
-}
-
-.work-deck__backdrop::before {
-    display: none;
-}
-
-
-/* the vignette is per slide and every slide's backdrop stays up after it has
-   passed, so the dark edges stacked and the page got darker as you scrolled */
-.work-deck__backdrop::after {
-    display: none;
-}
-
-/* the work backdrop is the project's mockup, darkened and blurred, again;
-   the liquid background is switched off */
-.work-deck__liquid {
-    display: none;
-}
-
-.work-deck__backdrop img {
-    display: block;
-    mix-blend-mode: normal;
-    filter: brightness(0.42) saturate(0.9);
-}
-
-/* one fade per slide: the live slide's photo and its title and tags fade in
-   together when it is 70% of the way up; the one before fades out */
-.work-deck__backdrop {
-    opacity: 0;
-    transition: opacity 0.6s ease;
-}
-
-.work-deck__slide.is-live .work-deck__backdrop {
-    opacity: 1;
-}
-
-.work-deck-js .work-deck__title,
-.work-deck-js .work-deck__tags {
-    opacity: 0;
-    transition: opacity 0.5s ease, color 0.3s var(--transition-smooth);
-}
-
-.work-deck-js .work-deck__slide.is-live .work-deck__title,
-.work-deck-js .work-deck__slide.is-live .work-deck__tags {
-    opacity: 1;
-}
-
-/* once the deck has scrolled away, no slide's photo may stay up over the
-   rest of the page (outranks the live-slide rule above) */
-html:not(.work-deck-on) .work-deck__slide .work-deck__backdrop {
-    opacity: 0;
-}
-
-/* ── handover to the About section ───────────────────────── */
-/* Each slide's photo is position: fixed, so on its own it would stay over
-   the whole window until the deck had gone, hiding the About section as it
-   came up. Clipping the deck at its bottom edge fixes that: the photo now
-   ends exactly where the deck ends, so the last project scrolls away with
-   the page and About is revealed under it, tied to the scroll rather than
-   to a timed slide-out. The top and sides are pushed far out so only the
-   bottom edge clips - the first project still fades in over the whole
-   window as it arrives. clip-path does not make the deck a containing
-   block for fixed children, so the photos still sit still behind it. */
-.work-deck {
-    clip-path: inset(-300vh -100vw 0 -100vw);
-}
-
-/* the sticky slides are positioned, so they paint over the normal page
-   flow; at -1 they sit behind the about section's content instead */
-.work-deck__slide {
-    z-index: -1;
-}
-
-/* a short hold on the last project before the page carries it away */
-.work-deck__tail {
-    height: 40vh;
-    height: 40svh;
-}
-
 /* About follows the deck straight on */
 .page-home .portfolio-section {
     padding-bottom: 0;
+}
+
+
+/* ==========================================================================
+   About: one centred column. Page tokens only; nothing here animates.
+   ========================================================================== */
+.ab-v2 .about-simple {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--abm-space);
+    padding: calc(var(--space-4xl) + var(--space-lg)) var(--page-inset) var(--abm-space);
+    text-align: center;
+}
+
+.ab-v2 .about-simple__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xl);
+}
+
+.ab-v2 .about-simple__title {
+    margin: 0;
+    max-width: 14em;
+    font-style: italic;
+    font-size: var(--fs-1);
+    line-height: 1;
+    letter-spacing: -.04em;
+    text-transform: none;
+    text-wrap: balance;
+}
+
+.ab-v2 .about-simple__lead {
+    margin: 0;
+    max-width: 22em;
+    font-family: var(--font-marker);
+    font-style: italic;
+    font-size: var(--fs-3);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+    color: var(--color-orange);
+}
+
+.ab-v2 .about-simple__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    width: min(100%, 64rem);
+}
+
+.ab-v2 .about-simple__text p {
+    margin: 0;
+    font-size: var(--fs-4);
+    line-height: 1.4;
+    text-wrap: balance;
+}
+
+.ab-v2 .about-simple__person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xl);
+    width: 100%;
+}
+
+.ab-v2 .about-simple__person .abm-person {
+    width: min(100%, 22rem);
+    margin: 0;
+}
+
+.ab-v2 .about-simple__person .abm-person img {
+    aspect-ratio: 1 / 1;
+    object-position: 50% 4%;
+}
+
+.ab-v2 .about-simple__skills {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.ab-v2 .about-simple__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-marker);
+    font-style: italic;
+    font-size: var(--fs-2);
+    line-height: 1.2;
+    letter-spacing: -.02em;
 }
