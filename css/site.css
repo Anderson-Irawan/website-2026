@@ -971,298 +971,168 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 
 /* ============================================
    Page: Case Study
+
+   Flows like the other pages: a centred title (as on About), the hero
+   as one large card at --page-inset (as on the homepage), centred copy,
+   and the same space between sections. Image rows share the homepage
+   work deck's gap. Built by the CASE STUDIES section of js/site.js.
    ============================================ */
-.case-study-hero {
-    /* the inset lines it up with the nav */
-    margin: 80px var(--page-inset) 0;
-    overflow: hidden;
+[data-case-study] {
+    --cs-space: clamp(5rem, 10vw, 10rem);   /* between sections, as About */
+    --cs-column: 64rem;                     /* the copy column, as About */
+    --cs-gap: var(--space-md);              /* between pictures, as the deck */
 }
 
-/* The Height field on the hero decides the shape, and SANITY does the
-   crop, not this. That keeps it to one crop, so the hotspot is
-   respected and a portrait shot set to "Whole image" is never cut.
-   Height auto here means the file's own proportions are what show. */
-.case-study-hero img,
-.case-study-hero video {
-    width: 100%;
-    height: auto;
-    display: block;
+/* ── Opener ── */
+.cs-opener {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    padding: calc(var(--space-4xl) + var(--space-lg)) var(--page-inset) var(--space-2xl);
+    text-align: center;
 }
 
-.case-study-intro {
-    display: grid;
-    padding: var(--space-3xl) 0;
-}
-
-/* Title and role on the left, then the description and scope beneath
-   them. */
-.case-study-intro-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-2xl);
-}
-
-.case-study-intro .title-section {
-    text-align: left;
-}
-
-/* The project title is a page title, set like the others on the light
-   pages (see .page-header__title) - --fs-1, upright, no uppercase -
-   rather than inheriting the caps from the global h1 rule. */
-.case-study-intro .title-section h1 {
-    font-family: var(--font-marker);
+.cs-opener h1 {
+    max-width: 14em;
     font-size: var(--fs-1);
-    font-weight: 400;
+    font-style: italic;
     line-height: 1;
     letter-spacing: -0.04em;
     text-transform: none;
-    color: var(--page-ink);
-    margin-bottom: var(--space-sm);
+    text-wrap: balance;
 }
 
-/* the role line: the same small label the rest of the site uses */
-.case-study-intro .meta {
-    font-family: var(--font-body);
-    font-size: var(--fs-6);
-    text-transform: uppercase;
+.cs-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+}
+
+.cs-tags .tag {
+    color: var(--color-orange);
+    border-color: var(--color-orange);
+}
+
+/* ── Hero ── */
+/* Sanity does the crop for the Height field, so the file's own shape is
+   what shows. */
+.case-study-hero {
+    margin: 0 var(--page-inset);
+}
+
+.case-study-hero img,
+.case-study-hero video {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* ── Copy: intro and write-up bands ── */
+/* The column sits in the middle of the page; the words inside it are
+   left-aligned. */
+.case-study-intro,
+.cs-band {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-inline: var(--page-inset);
+}
+
+.case-study-intro {
+    gap: var(--space-2xl);
+    padding-block: var(--cs-space);
+}
+
+/* more room above than below: the heading belongs to the pictures
+   that follow it */
+.cs-band {
+    gap: var(--space-md);
+    padding-block: var(--cs-space) var(--space-2xl);
+}
+
+/* the intro already leaves a full section's space under itself */
+.case-study-intro + .cs-band {
+    padding-top: 0;
+}
+
+/* headings, copy and scope share one column, so their left edges meet */
+.case-study-intro > *,
+.cs-band > h2,
+.cs-copy {
+    width: min(100%, var(--cs-column));
+}
+
+.case-study-intro .description,
+.cs-copy {
+    font-size: var(--fs-4);
+    line-height: 1.4;
+    text-wrap: pretty;
+}
+
+.case-study-intro .description p + p,
+.cs-copy p + p {
+    margin-top: 1em;
+}
+
+.cs-band h2 {
+    font-size: var(--fs-2);
+    font-style: italic;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    text-wrap: balance;
+}
+
+/* ── Scope: set like the About page's skills ── */
+.case-study-scope {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.case-study-scope h2 {
+    font-size: var(--fs-4);
+    line-height: 1.15;
+    text-transform: none;
     color: var(--color-orange);
 }
 
-.case-study-intro .description {
-    font-size: var(--fs-5);
-    line-height: 1.6;
-    max-width: 68ch;   /* same measure as the write-up bands */
+.case-study-scope ul {
+    list-style: none;
+    font-family: var(--font-marker);
+    font-style: italic;
+    font-size: var(--fs-3);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
 }
 
-.case-study-intro .description p {
+/* ── A band with its own picture: side by side ── */
+.cs-band--split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: var(--space-2xl);
+    padding-block: var(--cs-space);
+}
+
+.cs-band--split h2 {
     margin-bottom: var(--space-md);
 }
 
-.case-study-meta-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-lg);
-    margin-top: var(--space-xl);
-    padding-top: var(--space-xl);
-    border-top: 1px solid rgba(0, 0, 0, 0.2);
-}
-
-.case-study-meta-grid .meta-item h3 {
-    font-family: var(--font-body);
-    font-size: 1rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    margin-bottom: var(--space-xs);
-}
-
-.case-study-meta-grid .meta-item p {
-    font-size: 0.875rem;
-    line-height: 1.6;
-}
-
-.case-study-images {
-    margin: var(--space-sm);
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-sm)
-}
-
-.case-study-images .image-box {
-    aspect-ratio: 4/5;
-    overflow: hidden;
-}
-
-.case-study-images .image-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.cs-band--split img,
+.cs-band--split video {
     display: block;
-}
-
-.case-study-mockups {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    overflow: hidden;
-    gap: var(--space-sm);
-    margin: var(--space-sm);
-}
-
-.case-study-mockups .image-box {
-    aspect-ratio: 16/10;
-    overflow: hidden;
-
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-}
-
-.case-study-solution {
-    display: grid;
-    grid-template-columns: 2fr 3fr;
-    /* was --space-sm, back when the halves carried their own 2rem margins
-       and the gap only had to close the remainder. Scales down so the
-       stacked phone layout does not inherit the desktop figure. */
-    gap: clamp(var(--space-lg), 4vw, var(--space-2xl));
-    margin-block: var(--space-sm);
-    /* align, not place: place-items also centred each half horizontally in
-       its track, which fights the capped measure below */
-    align-items: center;
-
-    /* Vertical only. A horizontal margin here indented the copy past the
-       hero, the intro and every image row, all of which sit at
-       --page-inset - the bands are full-bleed so copy and images share an
-       edge. */
-    .content-img {
-        margin-block: var(--space-lg);
-    }
-}
-
-/* Text-only band: the heading on the left, its paragraphs beside it in
-   a column twice as wide. Starts at the band's own edge (--page-inset,
-   via .cs-band .container). */
-.cs-prose {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    column-gap: clamp(var(--space-lg), 4vw, var(--space-2xl));
-    align-content: start;
-    align-items: start;
-    margin-block: var(--space-sm);
-}
-
-/* spans every paragraph row, so a second paragraph does not drop below
-   the heading */
-.cs-prose > h2 {
-    grid-column: 1;
-    grid-row: 1 / span 20;
-}
-
-.cs-prose > p {
-    grid-column: 2;
-}
-
-/* larger copy and no 68ch cap, so it fills its column */
-.cs-band .cs-prose > p {
-    max-width: none;
-    font-size: var(--fs-4);
-    line-height: 1.4;
+    width: 100%;
+    height: auto;
 }
 
 @media (max-width: 860px) {
-    .cs-prose {
+    .cs-band--split {
         grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-lg);
     }
-
-    .cs-prose > h2 {
-        grid-row: auto;
-        margin-bottom: var(--space-sm);
-    }
-
-    .cs-prose > p {
-        grid-column: 1;
-    }
-
-    .cs-band .cs-prose > p {
-        font-size: var(--fs-5);
-    }
-}
-
-/* One measure and one rhythm for band copy, whether it has an image
-   beside it or not. Full-bleed bands would otherwise run about 110
-   characters a line on a wide screen, and the global margin reset leaves
-   consecutive paragraphs touching with nothing between them. */
-.cs-band p {
-    max-width: 68ch;
-}
-
-.cs-band p + p {
-    margin-top: var(--space-md);
-}
-
-.case-study-solution h2 {
-    color: var(--page-ink);
-    margin-bottom: var(--space-md);
-}
-
-.case-study-solution .image-box {
-    width: 100%;
-    overflow: hidden;
-}
-
-.case-study-solution .image-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.case-study-full-image {
-    margin: var(--space-sm) var(--page-inset);
-}
-
-.case-study-full-image img {
-    width: 100%;
-}
-
-/* ── Other works, under every case study ─────
-   A footer-ish set of three, so it takes the centred column rather than
-   running full width like the showcase rows: at --page-inset the three
-   cards came out around 600px each, which read as a second portfolio
-   page rather than a postscript. The cards arrive from sanity-cards.js
-   two to a row; the rows dissolve into one grid. */
-.cs-more {
-    padding-block: clamp(5rem, 10vw, 9rem) 0;
-    padding-inline: var(--page-inset);
-    max-width: var(--container-max);
-    margin-inline: auto;
-}
-
-.cs-more__title {
-    margin: 0 0 var(--space-2xl);
-    text-align: center;
-    font-family: var(--font-marker);
-    font-weight: 400;
-    font-size: var(--fs-3);
-    text-transform: none;
-    color: var(--page-ink);
-}
-
-/* Qualified with .work-scatter, which sits on this div too and is
-   defined further down the file at the same specificity - so order,
-   not intent, decided which won. It is a wrapping flexbox with its own
-   page inset and a huge row gap, all of which this has to beat. */
-.work-scatter.cs-more__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: clamp(1rem, 2.5vw, 2rem);
-    row-gap: var(--space-xl);
-    padding: 0;
-}
-
-.cs-more__grid .work-row { display: contents; }
-
-/* the squish layout sizes cards inline; this grid owns the widths */
-.cs-more__grid .work-card {
-    width: auto !important;
-    margin: 0 !important;
-    transform: none;
-}
-
-.cs-more__grid .work-card__frame {
-    height: auto;
-    aspect-ratio: 4 / 3;
-}
-
-.cs-more__grid .work-card__title { font-size: var(--fs-4); }
-
-@media (max-width: 1000px) {
-    .work-scatter.cs-more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 560px) {
-    .work-scatter.cs-more__grid { grid-template-columns: 1fr; }
 }
 
 /* ============================================
@@ -1274,7 +1144,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
    can give back its share of the gaps and the row still totals 100%.
    ============================================ */
 .cs-row {
-    --cs-gap: var(--space-sm);
     display: flex;
     flex-wrap: wrap;
     gap: var(--cs-gap);
@@ -1369,45 +1238,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     object-fit: cover;
 }
 
-/* Every block that carries copy sits in a centred column, narrower than
-   the images. The image rows and the hero keep --page-inset and run
-   wide, so the text has visibly more room at its sides than they do. */
-.cs-band .container,
-.case-study-intro .work-container,
-.sm-section.cs-band {
-    max-width: var(--container-max);
-    margin-inline: auto;
-    padding-inline: var(--page-inset);
-}
-.cs-band .case-study-solution { margin-inline: 0; }
-
-/* Every band heading, prose or image variant. A tier below the project
-   title (--fs-1) so the sections read as sections instead of competing
-   with the page heading. */
-.cs-band h2 {
-    font-family: var(--font-marker);
-    font-size: var(--fs-4);
-    font-weight: 400;
-    line-height: 1.05;
-    text-transform: none;
-    color: var(--page-ink);
-    margin-bottom: var(--space-md);
-}
-
-/* the hero and the beside-the-copy slot both take video too */
-.case-study-hero video {
-    width: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.case-study-solution .image-box video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
 /* no ?p= slug, or one with no entry in PROJECTS */
 .cs-missing {
     margin-top: 30vh;
@@ -1439,7 +1269,7 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 @media (max-width: 640px) {
     /* one per row, like every other stacked section */
     .cs-row__item { flex-basis: 100%; }
-    .cs-row { margin-block: var(--space-xs); }
+    .cs-row { --cs-gap: var(--space-xs); }
 
     /* Every height and ratio is released here, on purpose.
        They exist only to make items sitting SIDE BY SIDE match each
@@ -1466,62 +1296,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     .cs-row[data-n] .cs-row__item[data-height="tall"] video {
         height: auto;
         object-fit: fill;
-    }
-}
-
-@media (max-width: 640px) {
-
-    .case-study-intro,
-    .case-study-images,
-    .case-study-solution {
-        grid-template-columns: 1fr;
-        margin: var(--space-xs);
-    }
-
-    .case-study-full-image,
-    .case-study-mockups {
-        margin: var(--space-xs);
-    }
-
-    /* stacked: the grid gap is the whole separation now */
-    .case-study-solution {
-        .content-img {
-            margin: 0;
-        }
-    }
-
-    .case-study-intro-grid {
-        display: block
-    }
-
-    .case-study-intro-grid h1 {
-        font-size: clamp(4rem, 7rem, 9rem);
-    }
-
-    .case-study-meta-grid {
-        grid-template-columns: 1fr;
-        gap: var(--space-md);
-    }
-
-    /* the 3rem heading that used to sit here fought the fluid --fs-3
-       scale, which already steps down on a narrow screen */
-
-    .sm-section {
-        h2 {
-            margin-bottom: var(--space-lg);
-        }
-    }
-
-    .case-study-images {
-        margin: var(--space-xs);
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: var(--space-xs)
-    }
-
-    .case-study-mockups {
-        grid-template-columns: repeat(1, 1fr);
-        gap: var(--space-xs)
     }
 }
 
@@ -2573,23 +2347,41 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     object-fit: cover;
 }
 
-/* The mark shows once, on the first page of a visit (.show-mark, set by
-   initPageLoader). */
-.page-loader__mark {
+/* A sticker flickering in the middle of the cover between pages (see
+   initPageLoader in js/site.js). Only while leaving or arriving; never on
+   the first entry. */
+.page-loader__sticker {
     position: relative;
-    width: clamp(84px, 12vw, 150px);
+    display: none;
+    width: clamp(140px, 20vw, 260px);
     height: auto;
-    /* soft shadow so the cream mark holds over the bright bands */
-    filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.35));
-    opacity: 0;
 }
 
-.page-loader.show-mark .page-loader__mark { transition: opacity 0.25s linear; }
+.is-leaving .page-loader__sticker,
+.is-arriving .page-loader__sticker { display: block; }
 
-.is-loading:not(.is-leaving) .page-loader.show-mark .page-loader__mark {
-    opacity: 1;
-    transition: opacity 0.35s linear;
+/* The percentage, dialling up to 100 while the 3D logo loads (see
+   initPageLoader in js/site.js). First entry only, when the logotype is
+   not shown, so it takes the logotype's spot at the logotype's size: the
+   artwork is 0.2 of its width tall, and plantin's figures are about 0.7em,
+   so font-size = logotype width x 0.2 / 0.7. Hidden as the cover leaves. */
+.page-loader__count {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    translate: -50% 0;
+    font-family: var(--font-marker);
+    font-size: min(24.8vw, max(81px, 13.9vw));
+    line-height: 0.75;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    transition: opacity 0.3s ease;
 }
+
+.is-leaving .page-loader__count { opacity: 0; }
+/* first entry only: never on the cover between pages */
+html:not(.is-first) .page-loader__count { display: none; }
 
 /* The logotype swipes up into place from its own baseline, holds while the
    page changes, then carries on up and out. */
@@ -2631,6 +2423,11 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 /* fixed layers cannot paint the reserved scrollbar gutter, so the root
    colours it while the screen is held under the liquid */
 html.is-loading:not(.is-leaving) { background-color: #313187; }
+
+/* first entry of a visit (.is-first, set by the head script): the dark
+   ground instead of indigo. Between pages keeps the indigo above. */
+.is-first .page-loader__wave { background-color: #0c0c0c; }
+html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
 
 /* don't let the page scroll behind the overlay */
 .is-loading body { overflow: hidden; }
@@ -3395,81 +3192,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 }
 
 /* ============================================
-   CASE STUDY INTRO: description + scope
-
-   Two columns under the title. The scope column is dropped
-   entirely when a project has none, and :only-child then lets the
-   description take the full width on its own.
-   ============================================ */
-.case-study-body {
-    display: grid;
-    /* the reference runs its copy at about 60% against the scope list */
-    grid-template-columns: 3fr 2fr;
-    gap: var(--space-3xl);
-    align-items: start;
-}
-
-.case-study-body .description:only-child {
-    grid-column: 1 / -1;
-}
-
-/* "Scope" set like the other headings on the page: Plantin, no caps */
-.case-study-scope__title {
-    font-family: var(--font-marker);   /* Plantin */
-    font-size: var(--fs-4);
-    font-weight: 400;
-    text-transform: none;              /* beat the global h1-h4 rule */
-    letter-spacing: -0.01em;
-    line-height: 1.2;
-    margin: 0 0 var(--space-sm);
-    padding-bottom: 0;
-}
-
-/* the items as a bulleted list, the same as the about page's skills */
-.case-study-scope ul {
-    list-style: disc;
-    margin: 0;
-    padding-left: 1.1em;
-}
-
-.case-study-scope li {
-    font-size: var(--fs-5);
-    line-height: 1.5;
-    padding-block: 0.2rem;
-    padding-left: 0.2em;
-}
-
-@media (max-width: 860px) {
-    /* the scope reads as a footnote to the intro once stacked */
-    .case-study-body {
-        grid-template-columns: 1fr;
-        gap: var(--space-lg);
-    }
-}
-
-/* ============================================
-   CASE STUDY INTRO, STACKED
-
-   The title, the role line and the copy all sit in one column on a
-   phone, so the role ends up sandwiched between two blocks of text with
-   nothing separating it. Give it room on both sides.
-   ============================================ */
-@media (max-width: 860px) {
-    .case-study-intro-grid {
-        gap: var(--space-2xl);
-    }
-
-    .case-study-intro .title-section h1 {
-        margin-bottom: var(--space-md);
-    }
-
-    .case-study-intro .meta {
-        display: block;
-        margin-bottom: var(--space-sm);
-    }
-}
-
-/* ============================================
    MOTION TOGGLE
 
    Moved here from liquid-hero.css. It used to be a hero control, so
@@ -3721,138 +3443,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
     .abm-cards { grid-template-columns: 1fr; }
 }
 
-/* ==================================================================
-   CASE STUDY MEASURE  (after hoodzpahdesign.com)
-   ==================================================================
-   The pictures keep the full page width. The words step in from the
-   left and run a narrow measure, so the copy sits nearer the middle of
-   the page than the images do, and the page reads as writing laid over
-   a wider gallery rather than one column of equal-width blocks.
-
-   --cs-step    how far the text moves in past the images' edge
-   --cs-measure how wide the text block itself is allowed to run
-
-   Last in the file so it wins over the earlier full-bleed rules.
-   ================================================================== */
-.case-study-intro,
-.cs-band {
-    --cs-step: clamp(0rem, 9vw, 11rem);
-    --cs-measure: 64rem;
-}
-
-/* intro (title, copy, scope) and the text-only write-up bands */
-.case-study-intro .work-container,
-.cs-band .container {
-    max-width: none;
-    padding-inline: calc(var(--page-inset) + var(--cs-step)) var(--page-inset);
-}
-
-.case-study-intro-grid,
-.cs-band .container .case-study-solution {
-    max-width: var(--cs-measure);
-}
-
-/* A band with an image beside the copy: the picture keeps its own
-   width, so only the words step in. */
-.sm-section.cs-band .content-img {
-    padding-left: var(--cs-step);
-}
-
-/* Stacked: the step-in would eat the measure on a narrow screen, so it
-   collapses and everything shares the page gutter again. */
-@media (max-width: 860px) {
-    .case-study-intro,
-    .cs-band {
-        --cs-step: 0rem;
-    }
-
-    .sm-section.cs-band .content-img {
-        padding-left: 0;
-    }
-}
-
-/* ── Case study write-up bands: top down, centred on the page ───────
-   Down the page, each write-up puts its heading above the copy instead
-   of beside it, and the whole block sits in the middle of the page.
-   The words stay left-aligned inside it - a centred line of prose is
-   hard to follow. The pictures still run the full width, so the text
-   reads as a centred column over a wider gallery.
-   The intro at the top keeps its own layout. Last in the file, so it
-   wins over the step-in rules above. */
-.cs-band .container {
-    /* symmetric again: the block below centres itself */
-    padding-inline: var(--page-inset);
-}
-
-.cs-band .container .case-study-solution {
-    grid-template-columns: 1fr;
-    /* the gap is the whole space between heading and copy: the cells
-       drop their own 2rem margin below, which was stacking with it */
-    gap: var(--space-sm);
-    /* the same column the intro uses, so every block lines up */
-    max-width: var(--cs-measure);
-    margin-inline: auto;
-    /* items fill the column and their text stays left */
-    place-items: start stretch;
-    text-align: left;
-}
-
-.cs-band .container .case-study-solution .content {
-    margin: 0;
-}
-
-/* the heading's own bottom margin would sit on top of the gap too */
-.cs-band .container .case-study-solution h2 {
-    margin-bottom: 0;
-}
-
-/* The category labels under a case study title, where the orange role
-   line used to be. Same outlined pill as the project cards, in the
-   brand orange so the accent under the title is kept. */
-.case-study-intro .cs-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: var(--space-sm);
-}
-
-.case-study-intro .cs-tags .tag {
-    color: var(--color-orange);
-    border-color: var(--color-orange);
-}
-
-/* Intro centred to match the write-up bands below: the title, the copy
-   and the scope list run as one column down the middle of the page at
-   the same width, text still left-aligned inside it. Replaces the
-   step-in, which put the intro left while everything below it sat
-   centred. */
-.case-study-intro .work-container {
-    padding-inline: var(--page-inset);
-}
-
-.case-study-intro-grid {
-    max-width: var(--cs-measure);
-    margin-inline: auto;
-    gap: var(--space-xl);
-}
-
-/* the write-up and the scope list side by side inside that column */
-.case-study-body {
-    grid-template-columns: 2fr 1fr;
-    gap: var(--space-2xl);
-}
-
-/* The title and its labels centre over the column. The write-up and the
-   scope list below stay left-aligned, so the prose is still easy to
-   follow. */
-.case-study-intro .title-section {
-    text-align: center;
-}
-
-.case-study-intro .cs-tags {
-    justify-content: center;
-}
-
 /* Orange swipe reveal on project cards, the same move the homepage ones
    make: each frame starts under an orange block that slides off to the
    right as the card comes into view.
@@ -3878,16 +3468,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 
 .cards-reveal .work-card__frame.is-revealed::after {
     transform: scaleX(0);
-}
-
-/* Stacked on phones: the two-column rule above is later in the file than
-   the old 860px media query, so the stack has to be restated here or the
-   scope list stays wedged in a third of a phone screen. */
-@media (max-width: 860px) {
-    .case-study-body {
-        grid-template-columns: 1fr;
-        gap: var(--space-lg);
-    }
 }
 
 /* ======================================================================
@@ -4576,6 +4156,23 @@ html.liquid-hero-reduced .hero-divider {
     display: block;
 }
 
+/* The shark waits in the middle of the small square and fades out as the
+   words arrive (js, CTA GROW). The art is centred in its file, and the
+   frame is inset evenly, so the middle of the stage is the middle of both. */
+.cta-shark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 42vmin;
+    height: auto;
+    translate: -50% -50%;
+    pointer-events: none;
+}
+
+/* motion off: the words are there from the start, so no shark over them */
+@media (prefers-reduced-motion: reduce) { .cta-shark { display: none; } }
+html.liquid-hero-reduced .cta-shark { display: none; }
+
 /* The CTA sits centred on the box, in off-white so it reads on the
    gradient. Its opacity is set by the js as the box fills out. */
 .cta-stage .cta-band {
@@ -4957,8 +4554,8 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
 }
 
 /* ══ STICKERS ══════════════════════════════════
-   Cut-outs hung round the edge of a photo, each drifting and turning at
-   its own rate as the picture goes past (js/site.js, initPhotoStickers,
+   Cut-outs hung round the edge of a photo, each scrolling slower than
+   the page and turning a little (js/site.js, initPhotoStickers,
    which also places them). The layer is the photo's own box, so the slots
    are shares of it and the whole arrangement scales with the picture. */
 .sticker-layer {
@@ -4971,18 +4568,23 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     pointer-events: none;   /* nothing here is in the way of a click */
 }
 
+/* Wide screens: the empty lanes either side of the text column. The
+   centre of a lane is (screen + column) / 4 from the middle of the page,
+   and a sticker is 70% of the lane, so even turned it never reaches the
+   words or the photo. */
 .sticker {
+    --lane: calc((100vw - var(--about-column)) / 2);
     position: absolute;
-    left: var(--x, 50%);
-    top: var(--y, 50%);
-    width: var(--w, 24%);
+    left: calc(50% + var(--side) * (100vw + var(--about-column)) / 4);
+    top: var(--y);
+    width: min(20rem, var(--lane) * 0.7);
     /* One property, in order: centre it on its slot, carry it along by the
        drift the script writes (--dy), then turn it about its own middle.
        Doing the rest pose with rotate/translate instead would leave the
        drift running along the sticker's own tilted axis. */
     transform:
         translate(-50%, -50%)
-        translate3d(var(--dx, 0px), var(--dy, 0px), 0)
+        translate3d(0, var(--dy, 0px), 0)
         rotate(calc(var(--r, 0deg) + var(--dr, 0deg)));
     will-change: transform;
 }
@@ -4996,42 +4598,17 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     height: auto;
 }
 
-/* Smaller on a phone, and the slots pulled in toward the photo: hung a
-   tenth of the width off the edge there, a sticker is most of the way
-   into the gutter and the page would clip it. */
-@media (max-width: 640px) {
+/* No room for lanes: small, hung round the photo, and still - drifting
+   would carry them down over the words. The photo gives up some width so
+   they have somewhere to hang. */
+@media (max-width: 900px) {
     .sticker {
-        width: calc(var(--w, 24%) * 0.8);
-        left: calc(50% + (var(--x, 50%) - 50%) * 0.7);
+        left: var(--nx);
+        top: var(--ny);
+        width: 34%;
+        transform: translate(-50%, -50%) rotate(var(--r, 0deg));
     }
 }
-
-/* Stacked, there is no drift: they pop in as the picture arrives (the
-   script puts .is-in on the layer) and then sit still. The pop is on the
-   <img>, not the sticker itself - that carries the transform that places
-   and turns it, and scaling the two together would drag it off its slot
-   as it grew. The overshoot in the curve is the pop. */
-@media (max-width: 1000px) {
-    .sticker img {
-        opacity: 0;
-        scale: 0.3;
-        transition:
-            opacity 0.25s ease calc(var(--i, 0) * 0.12s),
-            scale 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) calc(var(--i, 0) * 0.12s);
-    }
-
-    .sticker-layer.is-in .sticker img {
-        opacity: 1;
-        scale: 1;
-    }
-}
-
-/* no pop with motion off: they are simply there */
-@media (prefers-reduced-motion: reduce) {
-    .sticker img { opacity: 1; scale: 1; transition: none; }
-}
-
-html.liquid-hero-reduced .sticker img { opacity: 1; scale: 1; transition: none; }
 
 /* ── the blue run ──────────────────────────────
    How far the opener's blue reaches: .cta-blue is sticky inside this, so
@@ -5679,6 +5256,96 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     }
 }
 
+/* Projects page (.work-deck--titled): the same cards, no scroll animation.
+   Tags top right and the title bottom left, both fading in on hover, the
+   way the old projects grid showed its tags. Always shown on touch. */
+.work-deck--titled .work-deck__slide { animation: none; }
+
+/* the clip sits over the still and shows once it is playing (hover) */
+.work-deck__hover {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.work-deck__slide.is-playing .work-deck__hover { opacity: 1; }
+
+/* three across (two on tablets, one on phones), portrait cards */
+.work-deck--titled {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.work-deck--titled .work-deck__slide {
+    height: auto;
+    aspect-ratio: 4 / 5;
+}
+
+.work-deck--titled .work-deck__tags {
+    top: var(--space-sm);
+    right: var(--space-sm);
+}
+
+.work-deck--titled .work-deck__title {
+    left: var(--space-sm);
+    right: var(--space-sm);
+    bottom: var(--space-sm);
+    font-size: var(--fs-4);
+}
+
+@media (max-width: 1024px) {
+    .work-deck--titled { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+    .work-deck--titled { grid-template-columns: 1fr; }
+}
+
+.work-deck__tags,
+.work-deck__title {
+    position: absolute;
+    z-index: 1;
+    mix-blend-mode: difference;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-deck__tags {
+    top: var(--space-md);
+    right: var(--space-md);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    transform: translateY(-6px);
+}
+
+.work-deck__title {
+    left: var(--space-md);
+    right: var(--space-md);
+    bottom: var(--space-md);
+    font-family: var(--font-marker);
+    font-size: var(--fs-3);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: #fff;
+    transform: translateY(6px);
+}
+
+.work-deck__slide:hover .work-deck__tags,
+.work-deck__slide:hover .work-deck__title,
+.work-deck__slide:focus-visible .work-deck__tags,
+.work-deck__slide:focus-visible .work-deck__title {
+    opacity: 1;
+    transform: none;
+}
+
+@media (hover: none) {
+    .work-deck__tags,
+    .work-deck__title { opacity: 1; transform: none; }
+}
+
 @media (max-width: 760px) {
     .work-deck {
         gap: var(--space-md);
@@ -5950,7 +5617,7 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     .abm-cards .work-card__tags { transition: none; }
 }
 
-/* About follows the deck straight on */
+/* the call to action follows the deck straight on */
 .page-home .portfolio-section {
     padding-bottom: 0;
 }
@@ -5960,6 +5627,8 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
    About: one centred column. Page tokens only; nothing here animates.
    ========================================================================== */
 .ab-v2 .about-simple {
+    /* narrow enough to leave a lane each side for the stickers */
+    --about-column: 36rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -6002,7 +5671,7 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     display: flex;
     flex-direction: column;
     gap: 1em;
-    width: min(100%, 64rem);
+    width: min(100%, var(--about-column));
 }
 
 .ab-v2 .about-simple__text p {
@@ -6028,6 +5697,13 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
 .ab-v2 .about-simple__person .abm-person img {
     aspect-ratio: 1 / 1;
     object-position: 50% 4%;
+}
+
+/* room round the photo for the stickers (see STICKERS) */
+@media (max-width: 900px) {
+    .ab-v2 .about-simple__person .abm-person {
+        width: min(70%, 22rem);
+    }
 }
 
 .ab-v2 .about-simple__skills {

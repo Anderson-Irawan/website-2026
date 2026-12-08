@@ -136,33 +136,34 @@ const SANITY_HOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
     }
 
     function hero(r) {
-        /* data-height drives the CSS. The sheet has no height column, so
-           its heroes fall through to the standard banner. */
+        /* data-height records the Studio's Height field; Sanity has
+           already cropped to it. */
         return '<section class="case-study-hero" data-height="' +
             (r.height || 'default') + '">' + media(r) + '</section>';
     }
 
-    function intro(r, project) {
-        return '<section class="case-study-intro">' +
-            '<div class="work-container">' +
-            '<div class="case-study-intro-grid">' +
-            '<div class="title-section">' +
-            '<h1 class="heading-lg">' + project.title + '</h1>' +
+    /* the title opens the page, above the hero */
+    function opener(project) {
+        return '<header class="cs-opener">' +
+            '<h1>' + project.title + '</h1>' +
             catTags(project.categories) +
-            '</div>' +
-            '<div class="case-study-body">' +
-            '<div class="description">' + paras(r.text) + '</div>' +
-            scopeList(r.scope) +
-            '</div>' +
-            '</div></div></section>';
+            '</header>';
+    }
+
+    function intro(r) {
+        const copy = paras(r.text);
+        const scope = scopeList(r.scope);
+        if (!copy && !scope) return '';
+        return '<section class="case-study-intro">' +
+            (copy ? '<div class="description">' + copy + '</div>' : '') +
+            scope +
+            '</section>';
     }
 
     /* The category labels under the title, the same outlined pills the
-       project cards carry. WORK_CATEGORIES lives in js/main.js, which
-       loads after this file but long before the fetch above resolves;
-       the guard is there in case that order ever changes. Projects
-       still coming from the sheet have no categories, and simply get
-       no labels. */
+       project cards carry. WORK_CATEGORIES is declared further down this
+       file, but long before the fetch above resolves; the guard is there
+       in case that ever changes. */
     function catTags(cats) {
         if (!cats || !cats.length) return '';
         if (typeof WORK_CATEGORIES === 'undefined') return '';
@@ -173,34 +174,25 @@ const SANITY_HOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
         return pills ? '<span class="cs-tags">' + pills + '</span>' : '';
     }
 
-    /* One scope item per line. Omitted entirely when empty, and the CSS
-       then lets the description run the full width on its own. */
+    /* One scope item per line. Omitted entirely when empty. */
     function scopeList(cell) {
         const items = paraList(cell);
         if (!items.length) return '';
-        return '<aside class="case-study-scope">' +
-            '<h2 class="case-study-scope__title">Scope:</h2><ul>' +
+        return '<aside class="case-study-scope"><h2>Scope</h2><ul>' +
             items.map(function (t) { return '<li>' + t + '</li>'; }).join('') +
             '</ul></aside>';
     }
 
     function text(r) {
+        const words = '<h2>' + r.heading + '</h2>' +
+            '<div class="cs-copy">' + paras(r.text) + '</div>';
         if (r.file) {
-            return '<section class="sm-section cs-band">' +
-                '<div class="case-study-solution">' +
-                '<div class="content-img">' +
-                '<h2 class="heading-lg">' + r.heading + '</h2>' + paras(r.text) +
-                '</div>' +
-                '<div class="image-box">' + media(r) + '</div>' +
-                '</div></section>';
+            return '<section class="cs-band cs-band--split">' +
+                '<div>' + words + '</div>' +
+                '<div>' + media(r) + '</div>' +
+                '</section>';
         }
-        /* No image: heading above its paragraphs, not beside them, so the
-           text-only bands read top down. One block, so there is no grid
-           here with only prose to lay out. */
-        return '<section class="section cs-band"><div class="container">' +
-            '<div class="cs-prose">' +
-            '<h2 class="heading-lg">' + r.heading + '</h2>' + paras(r.text) +
-            '</div></div></section>';
+        return '<section class="cs-band">' + words + '</section>';
     }
 
     function mediaRow(group) {
@@ -224,7 +216,7 @@ const SANITY_HOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
 
     /* consecutive media rows sharing a row number become one row */
     function build(project) {
-        const html = [];
+        const html = [opener(project)];
         let group = [];
 
         function flush() {
@@ -243,7 +235,7 @@ const SANITY_HOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
             }
             flush();
             if (type === 'hero') html.push(hero(r));
-            else if (type === 'intro') html.push(intro(r, project));
+            else if (type === 'intro') html.push(intro(r));
             else if (type === 'text') html.push(text(r));
             else console.warn('Unknown row type in the sheet:', r.type);
         });
@@ -769,7 +761,7 @@ function loaderLiquidWorker() {
 
 /* Puts that liquid inside the front sheet. Returns null, leaving the still
    picture, where the browser cannot do it. */
-function mountLoaderLiquid(loader, epoch) {
+function mountLoaderLiquid(loader, epoch, calm) {
     const shader = window.liquidHero && window.liquidHero.shader;
     const sheet = loader.querySelector('.page-loader__wave');
     if (!shader || !sheet || !window.Worker ||
@@ -796,6 +788,9 @@ function mountLoaderLiquid(loader, epoch) {
         const values = {};
         ['order', 'bands', 'detail', 'scale', 'warp', 'contrast', 'angle', 'grain', 'grainScale']
             .forEach(function (n) { values[n] = cfg[n]; });
+        // calmer grain on the first-entry cover only; between pages it
+        // keeps the hero's own strength
+        if (calm) values.grain = 0.03;
 
         worker.postMessage({
             canvas: off,
@@ -869,20 +864,16 @@ function initPageLoader() {
     const loader = document.querySelector('.page-loader');
     if (!loader) { root.classList.remove('is-loading'); return; }
 
-    const MAX_MS = 6000;  // failsafe: never trap the visitor behind it
+    const MAX_MS = 6000;       // failsafe: never trap the visitor behind it
+    const MAX_3D_MS = 12000;   // the same, while the 3D logo is still loading
     let done = false;
 
-    // the mark is for the first page of a visit only
+    // first page of a visit: only this one shows the percentage
     let first = false;
     try {
         first = !sessionStorage.getItem('dd-seen');
         sessionStorage.setItem('dd-seen', '1');
     } catch (e) {}
-    const mark = loader.querySelector('.page-loader__mark');
-    if (first && mark) {
-        getComputedStyle(mark).opacity;   // settle at 0 so it fades, not pops
-        loader.classList.add('show-mark');
-    }
     // keep it up at least this long so it can't flash; longer when there
     // is a logo or logotype to read
     const arriving = root.classList.contains('is-arriving');
@@ -894,7 +885,8 @@ function initPageLoader() {
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const now = function () { return performance.timeOrigin + performance.now(); };
     const epoch = now();
-    let liquid = still ? null : mountLoaderLiquid(loader, epoch);
+    let liquid = still ? null : mountLoaderLiquid(loader, epoch, first);
+    let liquidCalm = first;
 
     // On the homepage the hero behind runs on the same clock while the cover
     // is up and dissolving, so it is the same picture on both sides.
@@ -904,14 +896,96 @@ function initPageLoader() {
     if (hero && !still) {
         hero.follow(function () { return (now() - epoch) / 1000 * hero.get('speed'); }, MAX_MS);
     }
-    let rest = 0;
     const start = performance.now();
+
+    /* ---- stickers, between pages ----
+       On the cover between pages (leaving and arriving) one sticker sits in
+       the middle and flickers through all of them, stop-motion style, each
+       swap a fresh tilt. Built on first use; all files are warmed up front so
+       a swap never waits on a fetch. Reduced motion: one still sticker. */
+    const STICKERS = ['durian.png', 'horse.png', 'shark.png'];   // assets/stickers/
+    const FLICKER_MS = 120;
+    const typeImg = loader.querySelector('.page-loader__type');
+    let sticker = null, flick = 0, lastSticker = -1;
+    // resolved against the logotype's own URL, so it works from any folder
+    function stickerURL(f) { return new URL('stickers/' + f, typeImg.src).href; }
+    function nextSticker() {
+        let i;
+        do { i = Math.floor(Math.random() * STICKERS.length); }
+        while (STICKERS.length > 1 && i === lastSticker);
+        lastSticker = i;
+        sticker.src = stickerURL(STICKERS[i]);
+        sticker.style.rotate = (Math.random() * 16 - 8).toFixed(1) + 'deg';
+    }
+    function startFlicker() {
+        if (!typeImg) return;
+        if (!sticker) {
+            sticker = document.createElement('img');
+            sticker.className = 'page-loader__sticker';
+            sticker.alt = '';
+            sticker.setAttribute('aria-hidden', 'true');
+            loader.insertBefore(sticker, typeImg);
+            STICKERS.forEach(function (f) { new Image().src = stickerURL(f); });
+        }
+        clearInterval(flick);
+        nextSticker();
+        if (!still) flick = setInterval(nextSticker, FLICKER_MS);
+    }
+    function stopFlicker() { clearInterval(flick); flick = 0; }
+    if (arriving) startFlicker();
+
+    /* ---- the percentage ----
+       It dials up toward a target. While we wait, the target creeps up; the
+       page being ready lifts its ceiling; it only reaches 100 once the page is
+       ready AND the 3D logo has settled (or there is no 3D logo to wait for).
+       Then it holds at 100 for a beat and the cover lifts. */
+    // the percentage is for the first entry of a visit only
+    const count = first ? loader.querySelector('.page-loader__count') : null;
+    const hasWebGL = function () {
+        try {
+            const c = document.createElement('canvas');
+            return !!(c.getContext('webgl') || c.getContext('experimental-webgl'));
+        } catch (e) { return false; }
+    };
+    // the 3D logo only holds the cover when it will actually be drawn
+    const wants3d = first && !still && !!document.querySelector('[data-logo-3d]') && hasWebGL();
+    let pageReady = false;
+    let settled = !wants3d || !!window.logo3dSettled;
+    let finishing = false;
+    let shown = 0, target = 0, lastShown = -1, raf = 0;
+
+    function tick() {
+        raf = 0;
+        if (done) return;
+        const ceil = finishing ? 100 : pageReady ? 92 : 60;
+        target += (ceil - target) * (finishing ? 0.2 : 0.02);
+        shown += (target - shown) * 0.2;
+        if (finishing && shown > 99.4) {
+            if (count) count.textContent = '100';
+            setTimeout(hide, 250);   // hold 100% for a beat
+            return;
+        }
+        const whole = Math.floor(shown);
+        if (count && whole !== lastShown) { count.textContent = String(whole); lastShown = whole; }
+        raf = requestAnimationFrame(tick);
+    }
+
+    function tryFinish() {
+        if (finishing || done || !pageReady || !settled) return;
+        const waited = performance.now() - start;
+        if (waited < MIN_MS) { setTimeout(tryFinish, MIN_MS - waited); return; }
+        // between pages there is no count: lift on the original timing
+        if (!first) { hide(); return; }
+        finishing = true;
+    }
 
     function hide() {
         if (done) return;
         done = true;
-        root.classList.remove('is-loading', 'is-leaving');
+        root.classList.remove('is-loading', 'is-leaving', 'is-first');
         if (!still) riseIn();
+        // the cover takes ~0.9s to dissolve: flicker until it has gone
+        setTimeout(function () { if (done) stopFlicker(); }, 900);
         // let go of the hero once the cover is fully gone
         if (hero && !still) {
             hero.follow(function () { return (now() - epoch) / 1000 * hero.get('speed'); }, 1200);
@@ -924,13 +998,14 @@ function initPageLoader() {
             if (canvas) canvas.remove();
         }, 1100);
     }
+    let rest = 0;
 
     function hideWhenReady() {
         // never lift onto a half-styled page: wait for the main stylesheet
         const css = document.querySelector('link[href*="site.min.css"]');
         if (css && !css.sheet && !done) { setTimeout(hideWhenReady, 50); return; }
-        const waited = performance.now() - start;
-        setTimeout(hide, Math.max(0, MIN_MS - waited));
+        pageReady = true;
+        tryFinish();
     }
 
     // A page whose content arrives after load - the case studies, which
@@ -943,7 +1018,16 @@ function initPageLoader() {
     else if (document.readyState === 'complete') hideWhenReady();
     else window.addEventListener('load', hideWhenReady);
 
-    const failsafe = setTimeout(hide, MAX_MS);   // never trap anyone behind a slow fetch
+    // the 3D logo (js/logo-3d.js) says when it is drawn, or that it never will
+    if (wants3d && !settled) {
+        window.addEventListener('logo3d:settled', function () {
+            settled = true;
+            tryFinish();
+        });
+    }
+
+    const failsafe = setTimeout(hide, wants3d ? MAX_3D_MS : MAX_MS);   // never trap anyone behind a slow fetch
+    if (first) raf = requestAnimationFrame(tick);
 
     // Bring it back on the way out, so the liquid covers the page swap.
     document.addEventListener('click', function (e) {
@@ -968,9 +1052,19 @@ function initPageLoader() {
         // tells the next page to open with the logotype already showing
         try { sessionStorage.setItem('dd-nav', '1'); } catch (err) {}
         root.classList.add('is-loading', 'is-leaving');
+        startFlicker();
         // Run the flow so it reaches 0 as we leave: that is the still the
         // next page opens on, and where its own liquid carries on from.
         clearTimeout(rest);
+        if (liquid && liquidCalm) {
+            // the first-entry liquid (calmer grain) is still up: swap it for
+            // the regular one, so between pages looks as it always has
+            liquid.terminate();
+            liquid = null;
+            const old = loader.querySelector('.page-loader__liquid');
+            if (old) old.remove();
+        }
+        liquidCalm = false;
         if (liquid) liquid.postMessage({ epoch: now() + 760 });
         else if (!still) liquid = mountLoaderLiquid(loader, now() + 760);
         // if the new page never arrives, do not sit here drawing
@@ -1430,170 +1524,71 @@ function initCardParallax() {
 
 /* ============================================
    Stickers round the photos - cut-outs hung off
-   the edges of a picture, each drifting at its own
-   rate as the photo goes past. The rates here are
-   deliberately overdone: the work cards lag at
-   0.1, these go up to 0.95, and they turn as they
-   travel.
+   the edges of a picture that scroll slower than
+   the page, each at its own speed. They never
+   stop or snap: the drift is a straight share of
+   how far the page has scrolled.
 
    Hang them by listing the files on the photo's
    own box:
 
-     <div class="about-image" data-stickers="horse.png, shark.png">
+     <div data-stickers="horse.png, shark.png">
 
-   The names are files in assets/stickers/. They
-   are handed the slots below in turn, so any
-   number works, and a name that is not there
-   drops out quietly rather than hanging a broken
-   picture off the photo.
+   The names are files in assets/stickers/. A file
+   that fails to load drops out quietly.
    ============================================ */
 function initPhotoStickers() {
-    const hosts = document.querySelectorAll('[data-stickers]');
-    if (!hosts.length) return;
-
-    const DIR = 'assets/stickers/';
-
-    // x / y place the sticker's centre as a share of the photo, so past
-    // 100 or under 0 hangs it off that edge; w is its width the same way,
-    // r the angle it rests at. rate: px of travel per px the photo sits
-    // from the middle of the screen. spin: degrees over that same travel.
+    // Two layouts, both drawn by css/site.css (STICKERS).
+    // Wide: each hangs in the empty lane left (side -1) or right (1) of
+    // the text, y down the photo, and drifts. lag: how much slower than
+    // the page it goes (0.3 = 70% of the scroll speed). spin: degrees
+    // turned for every screen scrolled.
+    // Narrow: small and still, centred on nx / ny as shares of the photo.
+    // Those keep clear of the face (31-65% across, 6-55% down).
     const SLOTS = [
-        // The first three ring the photo - corner, far side, under it - so
-        // a set of three lands spread out rather than bunched, and they are
-        // all one size: the sizes used to vary a little from slot to slot,
-        // which just read as one sticker being smaller than the others.
-        { x: -110, y: 22,  w: 70, r: -15, rate: 0.62, spin: -30, turn: -6 },
-        { x: 210,  y: 45,  w: 70, r: 13,  rate: 0.90, spin: 38,  turn: 5 },
-        { x: -85,  y: 62,  w: 70, r: 18,  rate: 0.34, spin: -22, turn: -8 },
-        { x: 98,   y: 92,  w: 36, r: -9,  rate: 0.50, spin: -20, turn: 6 },
-        { x: 4,    y: 96,  w: 40, r: 18,  rate: 0.74, spin: 26,  turn: -4 },
-        { x: 54,   y: -12, w: 34, r: -7,  rate: 0.46, spin: 34,  turn: 7 },
-        { x: -14,  y: 58,  w: 32, r: 22,  rate: 0.26, spin: -16, turn: -5 },
-        { x: 114,  y: 70,  w: 30, r: -20, rate: 0.95, spin: 44,  turn: 8 },
-        { x: 42,   y: 110, w: 34, r: 9,   rate: 0.55, spin: -34, turn: -6 }
+        { side: -1, y: 25,  nx: 0,   ny: 10, r: -15, lag: 0.15, spin: -6 },
+        { side: 1,  y: 75,  nx: 100, ny: 36, r: 13,  lag: 0.3,  spin: 6 },
+        { side: -1, y: 135, nx: 4,   ny: 82, r: 15,  lag: 0.28, spin: -5 }
     ];
 
-    const GATHER_X = 0;   // where they gather, as a share of the photo
-    const EDGE = 8;       // px kept clear of the window's own sides
-    const SLIDE = 1.3;    // how far out the diagonal entrance starts
-    const SLIDE_Y = 0.75; // and how far below, against that - the angle
+    const stickers = [];
 
-    // Stacked layouts put the words directly under the picture, so there
-    // the drift is stopped at its bottom edge rather than being allowed to
-    // carry a sticker down over them. Both numbers match css/site.css:
-    // the breakpoint the About page stacks at, and the size the stickers
-    // come down to on a phone.
-    const STACKED = window.matchMedia ?
-        window.matchMedia('(max-width: 1000px)') : null;
-    const PHONE = 640;
-    const SHRINK = 0.8;
-
-    const sets = [];
-
-    hosts.forEach(function (host) {
+    document.querySelectorAll('[data-stickers]').forEach(function (host) {
         // built once: the motion toggle calls this again to wire the drift
         let layer = host.querySelector(':scope > .sticker-layer');
         if (!layer) {
-            const files = (host.getAttribute('data-stickers') || '')
-                .split(',').map(function (f) { return f.trim(); })
-                .filter(function (f) { return f; });
-            if (!files.length) return;
-
             layer = document.createElement('div');
             layer.className = 'sticker-layer';
             layer.setAttribute('aria-hidden', 'true');
 
-            files.forEach(function (file, i) {
-                const slot = SLOTS[i % SLOTS.length];
-                const el = document.createElement('div');
-                el.className = 'sticker';
-                el.style.cssText = '--x:' + slot.x + '%;--y:' + slot.y + '%;' +
-                    '--w:' + slot.w + '%;--r:' + slot.r + 'deg';
-                // on the element, not in a list: a file that fails to load
-                // takes its sticker out, and the rest keep their slots
-                el.style.setProperty('--i', i);   // the pop's stagger
-                el.dataset.i = i;
-                el.dataset.x = slot.x;
-                el.dataset.y = slot.y;
-                el.dataset.w = slot.w;
-                el.dataset.rate = slot.rate;
-                el.dataset.spin = slot.spin;
-                el.dataset.turn = slot.turn;
+            host.getAttribute('data-stickers').split(',')
+                .map(function (f) { return f.trim(); })
+                .filter(Boolean)
+                .forEach(function (file, i) {
+                    const slot = SLOTS[i % SLOTS.length];
+                    const el = document.createElement('div');
+                    el.className = 'sticker';
+                    el.style.cssText = '--side:' + slot.side + ';--y:' + slot.y +
+                        '%;--nx:' + slot.nx + '%;--ny:' + slot.ny +
+                        '%;--r:' + slot.r + 'deg';
+                    el.dataset.lag = slot.lag;
+                    el.dataset.spin = slot.spin;
 
-                const img = document.createElement('img');
-                img.src = DIR + encodeURIComponent(file);
-                img.alt = '';
-                img.loading = 'lazy';
-                img.decoding = 'async';
-                img.addEventListener('error', function () { el.remove(); });
+                    const img = document.createElement('img');
+                    img.src = 'assets/stickers/' + encodeURIComponent(file);
+                    img.alt = '';
+                    img.decoding = 'async';
+                    img.addEventListener('error', function () { el.remove(); });
 
-                el.appendChild(img);
-                layer.appendChild(el);
-            });
-
-            /* in front of the picture, not after it: on the homepage the
-               photo is styled through img:last-child, and a layer appended
-               after it would take that rule away. z-index puts the layer
-               on top either way. */
-            host.insertBefore(layer, host.firstChild);
+                    el.appendChild(img);
+                    layer.appendChild(el);
+                });
+            host.appendChild(layer);
         }
-        const items = Array.from(layer.children);
-        if (!items.length) return;
-
-        /* How far past each edge of the photo - top, right, bottom, left,
-           as a share of its width - a sticker may ever reach:
-
-             data-sticker-room="12 24 12 0"
-
-           A photo that says nothing lets them go where the slots put them,
-           which is what the About page wants. The homepage says 0 on the
-           left, because the copy sits right there. */
-        const room = (host.getAttribute('data-sticker-room') || '')
-            .split(/[\s,]+/).map(parseFloat)
-            .filter(function (n) { return !isNaN(n); });
-
-        const face = (host.getAttribute('data-sticker-face') || '')
-            .split(/[\s,]+/).map(parseFloat)
-            .filter(function (n) { return !isNaN(n); });
-
-        sets.push({
-            host: host,
-            items: items,
-            layer: layer,
-            room: room.length === 4 ? room : null,
-            // data-sticker-enter="diagonal": come up across the picture
-            // from its bottom right rather than leaning on the drift. For a
-            // photo hemmed in above and below - the homepage's, with copy
-            // beside it - this is where the movement comes from.
-            slide: host.getAttribute('data-sticker-enter') === 'diagonal',
-
-            /* data-sticker-face="left right top bottom", the part of the
-               picture nothing may cover, as shares of its own box. Both
-               photos have a face up top, so a sticker that would land on it
-               is pushed straight down until it is clear - always down, not
-               whichever way is nearest, because a nearest-edge rule flips
-               axis mid-scroll and the sticker jumps. */
-            face: face.length === 4 ? face : null
-        });
+        stickers.push.apply(stickers, layer.children);
     });
 
-    if (!sets.length) return;
-
-    /* Stacked, there is no drift to announce them, so they pop in as the
-       picture arrives and stay put - the stagger and the pop itself are in
-       the stylesheet, this only says when. Out of sight it comes off
-       again, so it plays on the way back up too. */
-    if (window.IntersectionObserver) {
-        sets.forEach(function (set) {
-            if (set.layer.dataset.watched) return;
-            set.layer.dataset.watched = '1';
-            new IntersectionObserver(function (entries) {
-                const e = entries[entries.length - 1];
-                if (e.intersectionRatio > 0.14) set.layer.classList.add('is-in');
-                else if (!e.isIntersecting) set.layer.classList.remove('is-in');
-            }, { threshold: [0, 0.15] }).observe(set.host);
-        });
-    }
+    if (!stickers.length) return;
 
     // With motion off they still hang there, they just do not drift.
     if (window.matchMedia &&
@@ -1601,165 +1596,18 @@ function initPhotoStickers() {
     if (document.documentElement.classList.contains('liquid-hero-reduced')) return;
 
     function update() {
-        const vh = window.innerHeight || 1;
-        const mid = vh / 2;
-        // enough travel to be silly, not so much that they leave the page
-        const cap = Math.min(340, vh * 0.42);
-        const vw = window.innerWidth || 1;
-        const stacked = STACKED && STACKED.matches;
-        const shrink = vw <= PHONE ? SHRINK : 1;
-
-        sets.forEach(function (set) {
-            const r = set.host.getBoundingClientRect();
-            if (r.bottom < -400 || r.top > vh + 400) return;
-            // one measurement for the whole photo: they all hang off it
-            const offset = (r.top + r.height / 2) - mid;   // -above / +below
-
-            /* A page can ask the stickers to leave their slots and gather
-               down one side of the frame: --gather, 0 to 1, written on the
-               photo's own box. The About page drives it with part two of
-               its pin - they collect on the picture's outer edge as it
-               slides left, leaving the other side clear for the bio. Read
-               off the inline style, which costs nothing - not the computed
-               one. */
-            const gather = parseFloat(set.host.style.getPropertyValue('--gather')) || 0;
-
-            set.items.forEach(function (el) {
-                const rate = parseFloat(el.dataset.rate || 0);
-
-                // stacked, they do not drift at all: they pop in where
-                // they are put and stay there
-                let y = stacked ? 0 : -offset * rate;
-                y = Math.max(-cap, Math.min(cap, y));
-
-                if (stacked) {
-                    // Stacked, the words are right above the picture as
-                    // well as below it, so nothing may pass either edge:
-                    // how far this one can rise before its top reaches the
-                    // picture's, and how far it can fall before its bottom
-                    // reaches the picture's. They are square, so height is
-                    // width, and a slot that already hangs past an edge is
-                    // pulled back inside it - the top one comes to rest
-                    // flush with the top, the low one flush with the foot.
-                    const w = (parseFloat(el.dataset.w) / 100) * r.width * shrink;
-                    const c = (parseFloat(el.dataset.y) / 100) * r.height;
-                    const up = w / 2 - c;
-                    const down = r.height - w / 2 - c;
-                    // taller than the picture: nowhere to go but the middle
-                    y = up > down ? (up + down) / 2
-                        : Math.max(up, Math.min(down, y));
-                }
-
-                // The crossing is parallaxed like the drift is, off the same
-                // rates: the quick ones are away first and the slow ones
-                // trail, so they go as a loose flock rather than a block.
-                // The spread is gentle (0.5) and the curve eases at both
-                // ends, which is what keeps it from snapping across; even
-                // the slowest is home by 0.88 of the swap.
-                let g = gather ? Math.min(1, gather * (1 + rate * 0.5)) : 0;
-                g = g * g * (3 - 2 * g);          // smoothstep, in and out
-
-                // GATHER_X sits on the left edge, so each one ends up half
-                // over the picture and half off it; they keep their own
-                // heights, so they come out strung down that side
-                const x = parseFloat(el.dataset.x || 50);
-                let dx = g ? ((GATHER_X - x) / 100) * r.width * g : 0;
-
-
-                /* Diagonal entrance: while the picture is still below the
-                   middle of the screen they wait off its bottom right and
-                   come up across it into their slots as it arrives - each
-                   at its own rate, so they land one after another rather
-                   than in a line. The travel sets the angle: a shade over
-                   half as far down as out. It stands in for the drift on
-                   the way in, which pulls the other way and would flatten
-                   the diagonal to a sideways slide; once the picture is
-                   past the middle the ordinary drift takes over again. */
-                if (set.slide && !stacked && offset > 0) {
-                    const enter = offset * rate * SLIDE;
-                    dx += enter;
-                    y = enter * SLIDE_Y;
-                }
-
-                /* The room, where the photo gives one: the sticker's whole
-                   box is held inside the photo opened out by it, and never
-                   past the window's own edge. Whatever the slot, the drift
-                   and the gather ask for, this is what they get. */
-                if (set.room) {
-                    const unit = r.width / 100;
-                    const w = parseFloat(el.dataset.w) * unit * shrink;
-                    const lo = Math.max(r.left - set.room[3] * unit, EDGE) + w / 2;
-                    const hi = Math.min(r.right + set.room[1] * unit, vw - EDGE) - w / 2;
-                    const sx = r.left + (x / 100) * r.width;
-                    dx = (lo > hi ? (lo + hi) / 2
-                        : Math.max(lo, Math.min(hi, sx + dx))) - sx;
-
-                    // the same again downward (they are square, so the box
-                    // is as tall as it is wide)
-                    const up = r.top - set.room[0] * unit + w / 2;
-                    const dn = r.bottom + set.room[2] * unit - w / 2;
-                    const sy = r.top + (parseFloat(el.dataset.y) / 100) * r.height;
-                    y = (up > dn ? (up + dn) / 2
-                        : Math.max(up, Math.min(dn, sy + y))) - sy;
-                }
-
-                /* Keep off his face. A keep-out test - "if it is on his
-                   face, move it below" - teleports: the moment a drifting
-                   sticker touches the top of the box the test flips and it
-                   jumps the whole height of it. So it is a limit instead.
-                   Each sticker keeps the side of his face its slot puts it
-                   on and stops at the edge, which is somewhere it can
-                   arrive at and leave continuously. The limit fades in with
-                   how much of his face's width the sticker is actually over,
-                   so crossing into those columns does not snap either. */
-                if (set.face) {
-                    const f = set.face;
-                    const w = (parseFloat(el.dataset.w) / 100) * r.width * shrink;
-                    const sx = r.left + (x / 100) * r.width;
-                    const sy = r.top + (parseFloat(el.dataset.y) / 100) * r.height;
-                    const fl = r.left + (f[0] / 100) * r.width;
-                    const fr = r.left + (f[1] / 100) * r.width;
-                    const ft = r.top + (f[2] / 100) * r.height;
-                    const fb = r.top + (f[3] / 100) * r.height;
-
-                    /* Judged on the slot, not on where the gather has taken
-                       it. Measured live, a sticker crossing his face dips as
-                       the limit ramps in and floats back up as it ramps out,
-                       which reads as a wobble in the middle of a straight
-                       move. This way the limit governs where they live and
-                       drift, and the crossing - which ends at the left edge,
-                       clear of him anyway - is left alone. */
-                    const over = Math.min(sx + w / 2, fr) - Math.max(sx - w / 2, fl);
-                    const k = Math.max(0, Math.min(1, over / (w * 0.5)));
-
-                    if (k > 0) {
-                        // above his face at rest, so it stays above; below, below
-                        const above = sy + w / 2 <= ft;
-                        const limit = above ? ft - w / 2 : fb + w / 2;
-                        const cy = sy + y;
-                        if (above ? cy > limit : cy < limit) {
-                            y += (limit - cy) * k;
-                        }
-                    }
-                }
-
-                el.style.setProperty('--dx', dx.toFixed(1) + 'px');
-                el.style.setProperty('--dy', y.toFixed(1) + 'px');
-
-                // and each one leans a few degrees as it goes, its own way
-                // round, on top of the slow turn it already carries from the
-                // scroll. Subtle on purpose: you should feel it settle, not
-                // watch it rotate.
-                el.style.setProperty('--dr', stacked ? '0deg'
-                    : (offset / vh * parseFloat(el.dataset.spin || 0) +
-                       g * parseFloat(el.dataset.turn || 0)).toFixed(2) + 'deg');
-            });
+        const scrolled = window.scrollY;
+        const screens = scrolled / (window.innerHeight || 1);
+        stickers.forEach(function (el) {
+            el.style.setProperty('--dy',
+                (scrolled * el.dataset.lag).toFixed(1) + 'px');
+            el.style.setProperty('--dr',
+                (screens * el.dataset.spin).toFixed(2) + 'deg');
         });
     }
 
-    // The listeners are bound once and always, and call through this, so
-    // when the motion toggle runs the whole thing again it is the new pass
-    // that answers, not the one that was told to sit still.
+    // bound once, and called through, so the motion toggle's second pass
+    // does not stack up listeners
     initPhotoStickers.run = update;
     if (!initPhotoStickers.bound) {
         initPhotoStickers.bound = true;
@@ -1769,7 +1617,7 @@ function initPhotoStickers() {
             queued = true;
             requestAnimationFrame(function () {
                 queued = false;
-                if (initPhotoStickers.run) initPhotoStickers.run();
+                initPhotoStickers.run();
             });
         };
         window.addEventListener('scroll', kick, { passive: true });
@@ -2650,9 +2498,9 @@ try {
         pointer:     0.9,  // how hard the cursor pulls the lines (0 = off), same as the gradient
         pointerEase: 0.09, // cursor follow smoothing; lower = laggier/softer
         // film grain over the black ground, the same as the liquid gradient
-        grain:      0.12,   // strength; 0 = off (the gradient uses 0.085)
+        grain:      0.05,   // strength; 0 = off (the gradient uses 0.085). Was 0.12
         grainScale: 0.85,   // grain size (lower = coarser)
-        chroma:     1.5,    // colour in the grain, like TV static: 0 = plain
+        chroma:     0.4,    // colour in the grain, like TV static: 0 = plain. Was 1.5
                             // grey grain, 1 = strong red/green/blue specks
         maxDPR:    2
     };
@@ -4019,6 +3867,8 @@ try {
                               // settles to 1 as the box opens (like the hero)
     var TEXT_FROM = 0.45;     // text rises into focus between these
     var TEXT_TO = 0.85;       //   two amounts of growth
+    var SHARK_FROM = 0.35;    // the shark fades out between these, handing
+    var SHARK_TO = 0.55;      //   over to the text
     var TEXT_RISE = 28;       // px it rises
     var TEXT_BLUR = 10;       // px of blur it comes out of
     var LINK_FROM = 0.65;     // the link glides in between these
@@ -4060,6 +3910,7 @@ try {
         var frame = pin.querySelector('[data-cta-frame]');
         if (!stage || !frame) return null;
         var canvas = frame.querySelector('canvas');
+        var shark = frame.querySelector('.cta-shark');
         var texts = pin.querySelectorAll('[data-grow-text], .cta-band__heading');
         var link = pin.querySelector('[data-grow-link], .cta-band__link');
         var afters = pin.querySelectorAll('[data-grow-after]');
@@ -4155,6 +4006,12 @@ try {
                 blue.style.setProperty('--ix', ix.toFixed(1));
                 blue.style.setProperty('--it', iy.toFixed(1));
                 blue.style.setProperty('--ib', ib.toFixed(1));
+            }
+
+            // the shark is gone shortly after the words start to show
+            if (shark) {
+                shark.style.opacity =
+                    (1 - clamp01((g - SHARK_FROM) / (SHARK_TO - SHARK_FROM))).toFixed(3);
             }
 
             // the gradient settles from a slight zoom as the box opens
@@ -4398,6 +4255,10 @@ try {
 
     const LIMIT = parseInt(deck.getAttribute('data-limit'), 10) || 0;
     const FEATURED = deck.hasAttribute('data-featured-only');
+    /* [data-titles] (the projects page): the same cards, but each shows its
+       title bottom left and its tags top right, both on hover, and no View
+       pill. [data-still-only]: the still image, never the clip. */
+    const TITLED = deck.hasAttribute('data-titles');
 
     /* Phones and touch screens: still, no video. Same cut-off as the rest
        of the site (js/lite in the main script) plus the saved motion
@@ -4409,7 +4270,11 @@ try {
         return !!(window.matchMedia &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     })();
-    const STILL_ONLY = !!window.lite || reduced;
+    const STILL_ONLY = !!window.lite || reduced || deck.hasAttribute('data-still-only');
+    /* the projects page rests on the still and plays the clip on hover:
+       only where there is a pointer to hover with, and motion is allowed */
+    const HOVER_PLAY = TITLED && !window.lite && !reduced &&
+        !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
 
     const STILL_W = window.lite ? 900 : 1800;
 
@@ -4468,6 +4333,27 @@ try {
             return cat ? '<span class="tag">' + esc(cat.label) + '</span>' : '';
         }).join('');
 
+        if (TITLED) {
+            /* resting image as the old projects grid had it: the clip's
+               poster where there is a clip and a pointer to hover with,
+               otherwise the card still */
+            const canHover = !!(window.matchMedia &&
+                window.matchMedia('(hover: hover)').matches);
+            const resting = (canHover && hover.videoPath) ? poster : stillUrl;
+            let titled = '<img class="work-deck__media" src="' + esc(resting) +
+                '" alt="" loading="lazy" decoding="async">';
+            if (HOVER_PLAY && hover.videoPath) {
+                titled += '<video class="work-deck__media work-deck__hover" muted loop' +
+                    ' playsinline preload="none" aria-hidden="true" tabindex="-1"' +
+                    ' data-src="' + esc(videoUrl(hover.videoPath)) + '"></video>';
+            }
+            return '<a class="work-deck__slide" href="' + esc(caseUrl(p.slug)) + '">' +
+                titled +
+                (tags ? '<span class="work-deck__tags">' + tags + '</span>' : '') +
+                '<span class="work-deck__title">' + esc(p.title) + '</span>' +
+            '</a>';
+        }
+
         return '<a class="work-deck__slide" href="' + esc(caseUrl(p.slug)) +
             '" aria-label="' + esc(p.title).replace(/"/g, '&quot;') + '">' +
             media +
@@ -4481,8 +4367,29 @@ try {
         '</a>';
     }
 
+    /* projects page: a card's clip loads on its first hover, fades in over
+       the still once it is actually playing, and stops and rewinds on leave */
+    function hoverPlay() {
+        deck.querySelectorAll('.work-deck__slide').forEach(function (card) {
+            const v = card.querySelector('video.work-deck__hover');
+            if (!v) return;
+            v.addEventListener('playing', function () { card.classList.add('is-playing'); });
+            card.addEventListener('mouseenter', function () {
+                if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
+                const playing = v.play();
+                if (playing && playing.catch) playing.catch(function () { /* still stays */ });
+            });
+            card.addEventListener('mouseleave', function () {
+                card.classList.remove('is-playing');
+                v.pause();
+                try { v.currentTime = 0; } catch (e) { /* not loaded yet */ }
+            });
+        });
+    }
+
     /* a clip loads a screen early and only plays while its card is in view */
     function watch() {
+        if (TITLED) { hoverPlay(); return; }
         if (STILL_ONLY || !window.IntersectionObserver) return;
 
         const loader = new IntersectionObserver(function (entries) {

@@ -18,6 +18,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const SVG_URL = 'assets/logos/logo-prime.svg';
 
+// Tells the loading screen (js/site.js) that the 3D logo is drawn, or that it
+// will never be (no WebGL, load error, reduced motion), so it can lift.
+function settle3d() {
+  window.logo3dSettled = true;
+  window.dispatchEvent(new Event('logo3d:settled'));
+}
+
 // ---- tunables --------------------------------------------------
 const EXTRUDE_DEPTH = 6;    // thickness, in SVG units
 const MAX_TILT = 0.16;      // radians of cursor-driven rotation
@@ -134,9 +141,11 @@ if (host) {
     if (flatMode()) {
       if (scene3d) scene3d.setActive(false);
       host.classList.remove('is-3d');
+      settle3d();
     } else {
       if (!scene3d) scene3d = build(host);
       if (scene3d) scene3d.setActive(true);
+      else settle3d();   // no WebGL: nothing to wait for
     }
     updateFlatScale();
     updateCentre();
@@ -235,7 +244,9 @@ function build(host) {
     camera.lookAt(0, 0, 0);
     ready = true;
     if (active) { host.classList.add('is-3d'); resize(); start(); }
-  }, undefined, () => { /* load error -> keep the flat <img> */ });
+    // two frames: the first one is drawn before the cover lifts
+    requestAnimationFrame(() => requestAnimationFrame(settle3d));
+  }, undefined, () => { /* load error -> keep the flat <img> */ settle3d(); });
 
   function resize() {
     // Render into a frame larger than the logo box (CANVAS_OVERSCAN) so
