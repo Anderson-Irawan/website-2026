@@ -1,77 +1,30 @@
-/* Double Dash Creative - all site CSS in one file. Sections below were
-   separate files (styles, liquid-hero, hero-shrink, montage, cta-grow,
-   about-v2, projects-v2); the order is the cascade order, so keep it. */
-
-/* ======================================================================
-   css/styles.css
-   ====================================================================== */
-/* ============================================
-    Double Dash Creative - Main Stylesheet
-   ============================================ */
-
-/* Fonts - no local @font-face any more.
-   Plantin (the display serif) and Forma DJR Micro (the body sans) come
-   from Adobe Fonts - the use.typekit.net/bzi8cqp.css link in each page's
-   <head>. Plantin: regular, italic, bold, bold italic, plus
-   "plantin-condensed" bold. Forma DJR Micro: regular, italic, bold, bold
-   italic only - so weights 100/300/500 render as 400 and 600 as 700. */
-
-/* ============================================
-   CSS Custom Properties (Design Tokens)
-   ============================================ */
-/* Reserve the scrollbar's width from the start. The page-loader holds
-   overflow:hidden on the body until it lifts; when the scrollbar then
-   appears, centred content would shift sideways by half its width. */
 html {
     scrollbar-gutter: stable;
 }
 
 :root {
-    /* Primary Colors */
-    --color-orange: #FC6935;    /* orange (primary accent) */
-    --color-cream: #FAFAFF;  /* off-white (text on dark) */
-    --color-blue: #2E2B8A;   /* indigo (secondary accent) */
+    --color-orange: #FC6935;
+    --color-cream: #FAFAFF;
+    --color-blue: #2E2B8A;
     --color-black: #0c0c0c;
     --color-mint: #FAFAFF;
 
-    /* Neutrals */
-    /* the box behind a card image while it loads - light now, so it does
-       not flash near-black against the page ground */
     --color-gray-placeholder: #1c1c1c;
     --color-gray-dark: #111111;
 
-    /* Typography */
     --font-marker: "plantin", Georgia, serif;
     --font-body: "forma-djr-micro", Helvetica, Arial, sans-serif;
 
-    /* The page ground and its ink. Named separately from the raw palette
-       so the sections that carry their own ground - the hero, the navbar
-       bar, .cs-band, the orange outro - are unaffected by this pair. */
-    /* Dark theme. The light ground (#FFF6F3 with black ink) lasted from
-       the Oct 2026 overhaul until the homepage rework, and is one swap
-       away if it is ever wanted back. */
     --page-bg: var(--color-black);
     --page-ink: var(--color-cream);
 
-
-    /* Fluid type scale - tier 1 (display) to tier 6 (caption).
-       Each clamp keeps a legible floor on small screens and a cap on
-       large ones. Use these everywhere instead of ad-hoc vw / clamp.
-       Rough sizes:            mobile ~375px   desktop ~1440px
-         --fs-1  display          ~46px           ~100px
-         --fs-2  page title       ~36px           ~64px
-         --fs-3  section / card   ~28px           ~44px
-         --fs-4  sub-head / lead  ~22px           ~30px
-         --fs-5  body             ~15px           ~17px
-         --fs-6  caption / label  ~13px           ~15px               */
     --fs-1: clamp(2.75rem, 1.5rem + 6vw, 6.25rem);
     --fs-2: clamp(2.15rem, 1.5rem + 3.2vw, 4rem);
     --fs-3: clamp(1.7rem, 1.35rem + 1.8vw, 2.75rem);
     --fs-4: clamp(1.3rem, 1.15rem + 0.9vw, 1.9rem);
-    --fs-5: clamp(0.95rem, 0.9rem + 0.2vw, 1.075rem);   /* was 1.05-1.2rem, read too big */
+    --fs-5: clamp(0.95rem, 0.9rem + 0.2vw, 1.075rem);
     --fs-6: clamp(0.82rem, 0.78rem + 0.18vw, 0.92rem);
 
-    /* Spacing Scale */
     --space-xs: 0.5rem;
     --space-sm: 1rem;
     --space-md: 1.5rem;
@@ -81,27 +34,16 @@ html {
     --space-3xl: 6rem;
     --space-4xl: 8rem;
 
-    /* Container */
     --container-max: 1200px;
     --container-padding: 2rem;
 
-    /* The left/right edge everything lines up on: the nav container's
-       padding plus the logo's indent. Shrinks to a plain gutter on
-       phones, where the nav drops the indent too. */
-    /* was 3rem + up to another 7rem, which left up to 160px of air down
-       each side. The grid and the bar both key off this one value, so
-       they stay aligned with each other. */
     --page-inset: clamp(1.25rem, 3vw, 2.75rem);
 
-    /* Transitions */
     --transition-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 
 }
 
-/* ============================================
-   Reset & Base Styles
-   ============================================ */
 *,
 *::before,
 *::after {
@@ -119,7 +61,6 @@ html {
     scroll-behavior: smooth;
 }
 
-/* Lenis smooth (inertial) scrolling - required styles */
 .lenis, .lenis body {
     height: auto;
 }
@@ -149,10 +90,6 @@ body {
     overflow-x: hidden;
 }
 
-/* Topographic lines + colour grain on the black ground, on every page
-   (js/topo-bg.js). Fixed behind everything; the canvas is transparent
-   between the lines, so the page colour shows through. On the homepage
-   it sits behind the hero's gradient frame too. */
 .topo-bg {
     position: fixed;
     inset: 0;
@@ -163,9 +100,6 @@ body {
     pointer-events: none;
     transition: opacity 0.7s ease;
 }
-
-/* (They used to fade out at the footer, back when the whole page turned
-   orange. The footer paints its own solid orange over them now.) */
 
 .container,
 .work-container {
@@ -202,9 +136,6 @@ button {
     background: none;
 }
 
-/* ============================================
-   Animation Keyframes
-   ============================================ */
 @keyframes bounceIn {
     0% {
         opacity: 0;
@@ -249,9 +180,6 @@ button {
     }
 }
 
-/* ============================================
-   Typography
-   ============================================ */
 h1,
 h2,
 h3,
@@ -266,9 +194,6 @@ h4 {
     font-size: var(--fs-2);
 }
 
-/* ============================================
-   Layout Utilities
-   ============================================ */
 .section {
     padding: var(--space-3xl) 0;
 }
@@ -277,18 +202,6 @@ h4 {
     padding: none;
 }
 
-/* ============================================
-   Portfolio Grid (Work Page)
-
-@media (max-width: 576px) {
-
-    .portfolio-grid.cols-3,
-
-}
-
-/* ============================================
-   Navigation
-   ============================================ */
 .navbar {
     position: fixed;
     top: 0;
@@ -301,28 +214,12 @@ h4 {
         opacity 0.4s var(--transition-smooth);
 }
 
-/* No backdrop: the bar is transparent on every page, all the way down.
-   (It used to fade in a black - or, over [data-nav-tint] bands, orange -
-   backdrop as you scrolled.) */
-
-/* ── Light pages ──────────────────────────────────────────────
-   Not used right now: the whole site is dark, like the homepage. Put
-   .theme-light back on a page's <body> to make it white again. Only the
-   ground/ink pair (and the empty-frame grey) change, so everything built
-   on those tokens follows.
-
-   The navbar ink is white for the black bar, so while the bar is
-   still transparent over the white ground it goes black instead. The
-   open takeover menu keeps its dark sheet and cream ink. */
 .theme-light {
     --page-bg: #FFFFFF;
     --page-ink: var(--color-black);
     --color-gray-placeholder: #E9E9F0;
 }
 
-/* the navbar blends in difference on every page, so it stays white even on
-   light pages: the blend turns it dark over white. Off while the menu is
-   open, whose sheet has its own colours */
 html:not(.menu-open):not(.menu-closing) .navbar {
     mix-blend-mode: difference;
 }
@@ -341,7 +238,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     background-color: #fff;
 }
 
-
 .navbar .container {
     max-width: none;
     padding: 0 var(--page-inset);
@@ -349,14 +245,10 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
 
-    /* a floor, so the bar keeps its shape if the logo ever fails to load */
     min-height: 3.25rem;
     align-content: center;
 }
 
-/* grid-row: 1 on every one of these. Without it, an item asking for a
-   later column before one asking for an earlier column makes grid wrap
-   the second onto a new row, because auto-placement never backtracks. */
 .navbar .logo { grid-column: 1; grid-row: 1; justify-self: start; }
 .navbar .nav-links { grid-column: 3; grid-row: 1; justify-self: end; }
 .navbar .mobile-menu-toggle { grid-column: 3; grid-row: 1; justify-self: end; }
@@ -366,7 +258,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     align-items: center;
     gap: 0.1rem;
     color: #fff;
-    /* links back to the home page */
     cursor: pointer;
     transition: opacity 0.3s var(--transition-smooth);
 }
@@ -375,10 +266,7 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     display: block;
     height: 66px;
     width: auto;
-    /* a fixed-colour svg in an <img> cannot inherit currentColor, so it
-       is forced to pure white before the blend inverts it */
     filter: brightness(0) invert(1);
-    /* filter, for the nav tint over a coloured band */
     transition: filter 0.4s var(--transition-smooth);
 }
 
@@ -389,7 +277,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 .logo-and {
     color: var(--color-orange);
 }
-
 
 .logo svg {
     width: 40px;
@@ -403,10 +290,9 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     list-style: none;
 }
 
-/* Text Cycling Animation for Nav Links */
 .nav-link-cycle {
     font-family: var(--font-body);
-    font-size: var(--fs-6);   /* overridden by .nav-links a below anyway */
+    font-size: var(--fs-6);
     color: #fff;
     text-decoration: none;
     position: relative;
@@ -432,17 +318,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     transform: translateY(-100%);
 }
 
-/*.page-cream .nav-link-cycle {
-    color: var(--color-black);
-}
-
-.page-cream .nav-link-cycle span::before {
-    color: var(--color-orange);
-}*/
-
-/* the size that actually applies to the bar's links (this selector beats
-   .nav-link-cycle above). Body tier, ~15-17px; the phone menu sets its
-   own large size further down. Was 1.1rem (~18px). */
 .nav-links a {
     font-family: var(--font-body);
     font-size: var(--fs-5);
@@ -466,7 +341,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     width: 100%;
 }
 
-/* Mobile Navigation */
 .mobile-menu-toggle {
     display: none;
     flex-direction: column;
@@ -514,26 +388,18 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     .mobile-menu-toggle {
         display: flex;
         position: relative;
-        z-index: 1001; /* stays above the overlay */
+        z-index: 1001;
     }
 
-    /* On phones the bar was lopsided: the logo sat at --space-xl (3rem)
-       plus its own 6vw indent while the burger sat at --space-xl flat.
-       Drop the indent and tighten the padding so both edges match. */
     .navbar .container { padding: 0 var(--space-md); }
     .navbar .logo { margin-left: 0; }
-    /* the burger has 10px of its own padding, so pull it back out or its
-       bars end up further from the edge than the logo is */
     .navbar .mobile-menu-toggle { margin-right: -10px; }
 
-    /* brand mark stays visible on top of the open overlay */
     .navbar .logo {
         position: relative;
         z-index: 1001;
     }
 
-    /* Full-screen takeover menu. Covers the viewport (inset: 0) - no
-       off-screen transforms, so it can never widen the page. */
     .nav-links {
         position: fixed;
         inset: 0;
@@ -543,11 +409,10 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
         background-color: var(--color-orange);
         overflow-y: auto;
         flex-direction: column;
-        align-items: stretch;      /* items span the full width */
+        align-items: stretch;
         justify-content: flex-start;
         gap: 0;
         padding: 5.5rem var(--space-md) var(--space-md);
-        /* the sheet is a circle growing out of the burger button */
         clip-path: circle(0 at calc(100% - 2.4rem) 2.5rem);
         visibility: hidden;
         pointer-events: none;
@@ -562,8 +427,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
         transition: clip-path 0.65s cubic-bezier(0.76, 0, 0.24, 1);
     }
 
-    /* each line pops up with a little overshoot, one after another; on the
-       way out they all drop together, quickly */
     .nav-links li {
         --step: 0;
         width: 100%;
@@ -586,7 +449,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     .nav-links li:nth-child(6) { --step: 5; }
     .nav-links li:nth-child(n+7) { --step: 6; }
 
-    /* reduced motion, either setting: a short plain fade */
     .liquid-hero-reduced .nav-links { clip-path: none; opacity: 0; transition: opacity 0.2s, visibility 0s linear 0.2s; }
     .liquid-hero-reduced .nav-links.active { clip-path: none; opacity: 1; transition: opacity 0.2s; }
     .liquid-hero-reduced .nav-links li { opacity: 1; translate: none; transition: none; }
@@ -603,7 +465,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
         display: block;
         width: 100%;
         text-align: left;
-        /* the same small type as the phone footer */
         font-family: var(--font-body);
         font-weight: 400;
         text-transform: none;
@@ -613,7 +474,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
         padding: 0;
     }
 
-    /* the page links lead: large Plantin, as in the phone footer */
     .nav-links a.nav-link-cycle {
         font-family: var(--font-marker);
         font-size: var(--fs-2);
@@ -623,33 +483,24 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 
     .nav-links li { flex: none; }
 
-    /* lock the page behind the open menu */
     .menu-open,
     .menu-open body {
         overflow: hidden;
     }
 }
 
-/* ============================================
-   Side rails - copyright (left) + social (right),
-   built by initSocial in main.js. Both take up the
-   exact same vertical footprint.
-   ============================================ */
-/* the pieces initBurgerSocial() adds are for the phone menu only */
 .nav-social,
 .nav-extra {
     display: none;
 }
 
 .nav-social a::after {
-    display: none !important; /* kill the nav-link underline bar */
+    display: none !important;
 }
 
 @media (max-width: 640px) {
     .nav-links .nav-extra { display: block; }
 
-    /* the text sits centred between the bar and the logotype: the auto
-       margins above the first line and above the logotype share the space */
     .nav-links .nav-home { margin-top: auto; }
 
     .nav-links .nav-extra,
@@ -687,12 +538,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     .nav-links .nav-contact a::after { display: none; }
 }
 
-/* ============================================
-   CTA Section
-
-/* ============================================
-   Buttons
-   ============================================ */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -702,7 +547,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     font-size: 0.875rem;
     font-weight: 500;
     text-transform: uppercase;
-    /* always-present border so the hover outline doesn't shift layout */
     border: thin solid transparent;
     transition: all 0.3s var(--transition-bounce);
 }
@@ -718,12 +562,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     border-color: var(--page-ink);
 }
 
-/* ============================================
-   Footer
-
-/* ============================================
-   Page: Work/Portfolio
-   ============================================ */
 .page-header {
     padding-top: 150px;
     padding-bottom: var(--space-xl);
@@ -738,28 +576,10 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     color: var(--color-blue);
 }
 
-/* ============================================
-   Page: About
-
-.about-intro .image-box {
-    aspect-ratio: 3/4;
-    background-color: var(--color-gray-placeholder);
-}
-
-.about-quote .image-box {
-    aspect-ratio: 1;
-    background-color: var(--color-gray-placeholder);
-}
-
-/* ============================================
-   Page: Contact
-   ============================================ */
 .contact-section {
     padding-top: 150px;
 }
 
-/* Two columns: the heading on the left, held in view while the long
-   form scrolls past on the right. Stacks below 900px. */
 .contact-layout {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -772,7 +592,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     min-width: 0;
 }
 
-/* short fields side by side */
 .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -787,10 +606,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     .form-row { grid-template-columns: 1fr; }
 }
 
-/* Honeypot wrapper on the contact form. Pushed off-screen rather than
-   display:none or visibility:hidden, both of which the better bots test
-   for and then skip. aria-hidden + tabindex="-1" on the markup keep it
-   away from screen readers and the tab order. */
 .hp-field {
     position: absolute;
     left: -9999px;
@@ -799,13 +614,10 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     overflow: hidden;
 }
 
-/* Contact page, laid out the way the reference does it: the standfirst
-   sets expectations BEFORE the heading, the form sits under it, and a
-   softer route in plus the socials close the page off. */
 .contact-head {
     margin: 0;
     text-align: left;
-    top: 7rem;      /* clear of the fixed navbar */
+    top: 7rem;
 }
 
 .contact-head .page-header__title { margin-top: var(--space-sm); }
@@ -831,9 +643,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     color: var(--page-ink);
 }
 
-/* The reCAPTCHA iframe is a fixed 304px wide and will not shrink, so
-   on a narrow phone it overflows the form. Scaled down from its left
-   edge rather than clipped. */
 .form-captcha {
     margin-bottom: var(--space-md);
 }
@@ -853,8 +662,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     margin-top: var(--space-sm);
 }
 
-/* its own styles, not the footer ones: those are scoped to .site-footer
-   and coloured for black ink on the orange outro, not cream on black */
 .contact-socials__links {
     display: flex;
     align-items: center;
@@ -888,8 +695,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     color: var(--page-ink);
 }
 
-/* Standfirst above the form: sets expectations before anyone starts
-   typing, which is most of what stops a half-filled enquiry. */
 .contact-intro {
     max-width: 46ch;
     margin: 0 0 var(--space-lg);
@@ -905,11 +710,9 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     margin-bottom: var(--space-md);
 }
 
-/* Field titles in Plantin, at the same size as the body copy and what
-   people type into the fields below them. */
 .form-group label {
     display: block;
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-weight: 400;
     font-size: var(--fs-5);
     line-height: 1.2;
@@ -918,8 +721,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     color: var(--page-ink);
 }
 
-/* what people type, at body size in a shallower box with a hairline
-   border (was 0.875rem padding and a 2px rule, which read heavy) */
 .form-group input,
 .form-group select,
 .form-group textarea {
@@ -935,13 +736,10 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-    /* off-white, a step back so a hint never reads as a filled value
-       (was 45% black, left from the white theme - invisible on dark) */
     color: rgba(250, 250, 255, 0.55);
-    opacity: 1;   /* Firefox fades placeholders on its own otherwise */
+    opacity: 1;
 }
 
-/* only the textarea is tall, and only it can be dragged taller */
 .form-group textarea {
     min-height: 120px;
     resize: vertical;
@@ -967,11 +765,9 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     padding-right: 2.1rem;
 }
 
-/* Sticky Shark Animation */
 .contact-shark {
     position: sticky;
     top: 150px;
-    /* More space from navbar */
     height: fit-content;
     align-self: flex-start;
 }
@@ -984,7 +780,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     transition: transform 0.4s var(--transition-bounce);
 }
 
-/* Gentle bounce animation */
 @keyframes sharkBounce {
 
     0%,
@@ -997,12 +792,10 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     }
 }
 
-/* Scale on hover while keeping bounce animation */
 .contact-shark:hover img {
     transform: scale(1.1);
 }
 
-/* Mobile shark - same bounce animation */
 @media (max-width: 640px) {
     .contact-layout {
         grid-template-columns: 1fr;
@@ -1010,37 +803,23 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 
     .contact-shark {
         position: static;
-        /* Not sticky on mobile */
         display: block;
         margin: var(--space-xl) auto;
         max-width: 300px;
     }
 
-    /* Same animation as desktop */
     .contact-shark img {
         animation: sharkBounce 3s ease-in-out infinite;
     }
 
-    /*.contact-shark:hover img {
-        filter: brightness(1.1);
-    }*/
 }
 
-/* ============================================
-   Page: Case Study
-
-   Flows like the other pages: a centred title (as on About), the hero
-   as one large card at --page-inset (as on the homepage), centred copy,
-   and the same space between sections. Image rows share the homepage
-   work deck's gap. Built by the CASE STUDIES section of js/site.js.
-   ============================================ */
 [data-case-study] {
-    --cs-space: clamp(5rem, 10vw, 10rem);   /* between sections, as About */
-    --cs-column: 64rem;                     /* the copy column, as About */
-    --cs-gap: var(--space-md);              /* between pictures, as the deck */
+    --cs-space: clamp(5rem, 10vw, 10rem);
+    --cs-column: 64rem;
+    --cs-gap: var(--space-md);
 }
 
-/* ── Opener ── */
 .cs-opener {
     display: flex;
     flex-direction: column;
@@ -1072,9 +851,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     border-color: var(--color-orange);
 }
 
-/* ── Hero ── */
-/* Sanity does the crop for the Height field, so the file's own shape is
-   what shows. */
 .case-study-hero {
     margin: 0 var(--page-inset);
 }
@@ -1086,9 +862,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     height: auto;
 }
 
-/* ── Copy: intro and write-up bands ── */
-/* The column sits in the middle of the page; the words inside it are
-   left-aligned. */
 .case-study-intro,
 .cs-band {
     display: flex;
@@ -1102,19 +875,15 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     padding-block: var(--cs-space);
 }
 
-/* more room above than below: the heading belongs to the pictures
-   that follow it */
 .cs-band {
     gap: var(--space-md);
     padding-block: var(--cs-space) var(--space-2xl);
 }
 
-/* the intro already leaves a full section's space under itself */
 .case-study-intro + .cs-band {
     padding-top: 0;
 }
 
-/* headings, copy and scope share one column, so their left edges meet */
 .case-study-intro > *,
 .cs-band > h2,
 .cs-copy {
@@ -1142,7 +911,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     text-wrap: balance;
 }
 
-/* ── Scope: set like the About page's skills ── */
 .case-study-scope {
     display: flex;
     flex-direction: column;
@@ -1165,7 +933,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     letter-spacing: -0.02em;
 }
 
-/* ── A band with its own picture: side by side ── */
 .cs-band--split {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -1192,22 +959,11 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     }
 }
 
-/* ============================================
-   CASE STUDY ROWS - 1 to 4 images per row
-
-   Same idea as the work rows on the homepage: the row splits evenly by
-   default, and --w on an item overrides that with a percentage. --n is
-   the item count, set from the data-n the renderer writes, so each item
-   can give back its share of the gaps and the row still totals 100%.
-   ============================================ */
 .cs-row {
     display: flex;
     flex-wrap: wrap;
     gap: var(--cs-gap);
     margin: var(--cs-gap) var(--page-inset);
-    /* Items in a row are often different heights, because "Whole image"
-       keeps its own shape next to a cropped neighbour. Centred reads far
-       better than hanging them all from the top. */
     align-items: center;
 }
 
@@ -1225,30 +981,13 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     overflow: hidden;
 }
 
-/* A lone image keeps its own shape; pairs get a landscape crop and
-   3-4 up get a portrait one, which is what the hand-built pages did. */
 .cs-row[data-n="1"] .cs-row__item { aspect-ratio: var(--ar, auto); }
 .cs-row[data-n="2"] .cs-row__item { aspect-ratio: var(--ar, 16 / 10); }
 .cs-row[data-n="3"] .cs-row__item,
 .cs-row[data-n="4"] .cs-row__item { aspect-ratio: var(--ar, 4 / 5); }
 
-/* Height "Whole image, no crop" in the Studio. Wins over the row's
-   default ratio above, so a tall shot shows end to end instead of
-   being squashed into the row's shape. */
-/* .cs-row[data-n] is needed on all of these: without it they are LESS
-   specific than the rules above and the row's default ratio still wins.
-
-   natural  the whole image, no crop at all
-   short    a wide, shallow crop
-   tall     a deep, portrait crop
-   (blank)  the row's default for its item count                       */
 .cs-row[data-n] .cs-row__item[data-height="natural"] { aspect-ratio: auto; }
 
-/* Short, Standard and Tall are a HEIGHT, not a ratio, so a card is the
-   same depth whatever shape the image is and whatever else is in the
-   row. aspect-ratio has to be cancelled or the count-based default above
-   fights the height. The rem bounds stop it collapsing on a short laptop
-   or towering on a tall monitor. */
 .cs-row[data-n] .cs-row__item[data-height="short"] {
     aspect-ratio: auto;
     height: clamp(14rem, 40vh, 26rem);
@@ -1259,18 +998,14 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     height: clamp(22rem, 65vh, 42rem);
 }
 
-/* 30% deeper than Standard */
 .cs-row[data-n] .cs-row__item[data-height="tall"] {
     aspect-ratio: auto;
     height: clamp(29rem, 85vh, 55rem);
 }
 
-/* only "natural" releases the image itself; the two crops still fill
-   their box the way every other row image does */
 .cs-row[data-n] .cs-row__item[data-height="natural"] img,
 .cs-row[data-n] .cs-row__item[data-height="natural"] video { height: auto; }
 
-/* video sits in exactly the same box as an image */
 .cs-row__item img,
 .cs-row__item video {
     width: 100%;
@@ -1282,9 +1017,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 .cs-row[data-n="1"] .cs-row__item img,
 .cs-row[data-n="1"] .cs-row__item video { height: auto; }
 
-/* A sized preset must fill its box, or the crop never happens. This
-   has to outrank the n="1" rule above, which would otherwise leave a
-   lone image at its natural height inside a box it does not fill. */
 .cs-row[data-n] .cs-row__item[data-height="short"] img,
 .cs-row[data-n] .cs-row__item[data-height="short"] video,
 .cs-row[data-n] .cs-row__item[data-height="default"] img,
@@ -1295,7 +1027,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     object-fit: cover;
 }
 
-/* no ?p= slug, or one with no entry in PROJECTS */
 .cs-missing {
     margin-top: 30vh;
     margin-bottom: var(--space-3xl);
@@ -1324,17 +1055,9 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 }
 
 @media (max-width: 640px) {
-    /* one per row, like every other stacked section */
     .cs-row__item { flex-basis: 100%; }
     .cs-row { --cs-gap: var(--space-xs); }
 
-    /* Every height and ratio is released here, on purpose.
-       They exist only to make items sitting SIDE BY SIDE match each
-       other. Stacked one per row there is nothing to match, so all they
-       do is force a full-width phone image into a fixed box and let
-       object-fit hack the top and bottom off it. Whole images instead.
-       The selectors are this long to outrank the desktop rules, which
-       are [data-n] + [data-height] specific. */
     .cs-row[data-n] .cs-row__item,
     .cs-row[data-n] .cs-row__item[data-height="short"],
     .cs-row[data-n] .cs-row__item[data-height="default"],
@@ -1356,42 +1079,19 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     }
 }
 
-/* ============================================
-   Utility Classes
-
-/* ============================================
-   NEW: Updated Hero Section
-   ============================================ */
-
-/* ============================================
-   Portfolio grid (Homepage + Work page)
-   ============================================ */
 .portfolio-section {
-    /* no background - the page-wide gradient behind it fades to black
-       across this section (initHeroBgFade in main.js) */
     position: relative;
     padding: 0 0 clamp(5rem, 12vw, 11rem);
 }
 
-/* nothing follows the grid here but the CTA, which brings its own top
-   padding - the full gap read as the page having ended */
 .page-projects .portfolio-section {
     padding-bottom: clamp(1.5rem, 4vw, 3rem);
 }
 
-/* All cards the SAME height. Widths follow a 10-card repeating pattern:
-     row 1 (3 cards): 30 / 30 / 40
-     row 2 (2 cards): 50 / 30   - inset 10% from each side
-     row 3 (3 cards): 40 / 30 / 30
-     row 4 (2 cards): 30 / 50   - inset 10% from each side          */
 .work-scatter {
-    /* above the hero's logo (z 2) and the divider phrase (z 1), so the
-       cards cover them as the projects come in */
     position: relative;
     z-index: 3;
     --col-gap: clamp(1rem, 3vw, 3rem);
-    /* left/right edge lines up with the "DOUBLE DASH" nav logo:
-       .navbar .container padding (--space-xl) + .navbar .logo margin */
     margin: 0;
     padding: 0 var(--page-inset);
     display: flex;
@@ -1407,18 +1107,15 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     width: calc(30% - var(--col-gap) * 2 / 3 - 0.5px);
     text-decoration: none;
     color: var(--page-ink);
-    /* --py set per-card by initCardParallax in main.js */
     transform: translateY(var(--py, 0px));
     will-change: transform;
 }
 
-/* rows of 3: the 30% and 40% cards */
 .work-card:nth-child(10n + 3),
 .work-card:nth-child(10n + 6) {
     width: calc(40% - var(--col-gap) * 2 / 3 - 0.5px);
 }
 
-/* rows of 2: two cards, 10% margin on the leading one */
 .work-card:nth-child(10n + 4) {
     width: calc(50% - var(--col-gap) / 2 - 0.5px);
     margin-left: 10%;
@@ -1437,38 +1134,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     width: calc(50% - var(--col-gap) / 2 - 0.5px);
 }
 
-/* ==================================================================
-   Homepage portfolio - ROW SYSTEM
-   ==================================================================
-   index.html wraps the grid in <div class="work-scatter work-scatter--rows">.
-   Inside it, group the cards into rows:
-
-       <div class="work-row">
-           <a class="work-card" style="--w: 30"> ... </a>   1 to 3 per row
-           <a class="work-card" style="--w: 40"> ... </a>
-       </div>
-
-   Each row is centred, so a row whose widths don't add up to 100%
-   bundles toward the middle of the page on its own.
-
-   Per-card knobs, set on the <a class="work-card">:
-       style="--w: 40"              width, as a % of the row   (default 33)
-       style="--v: center"          vertical align in the row:
-                                      flex-start (top, default) | center |
-                                      flex-end (bottom) | stretch
-       style="--y: 3rem"            manual vertical nudge (down +, up -)
-       style="--h: 26rem"           frame height (any length; default is
-                                      clamp(20rem, 26vh, 30rem))
-       style="--p: 0.12"            scroll-parallax drift rate (default is
-                                      a preset that varies per card;
-                                      0 = this card doesn't drift)
-       class="... work-card--tall"   height preset - portrait
-       class="... work-card--short"  height preset - letterbox
-   Combine them: style="--w: 40; --v: flex-end; --h: 30rem; --p: 0.05"
-
-   No per-row CSS to write. Below 760px the rows stack into one
-   full-width column (each card keeps its own --h) and parallax is off.
-   ================================================================== */
 .work-scatter--rows {
     flex-direction: column;
 }
@@ -1484,11 +1149,7 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 }
 
 .work-scatter--rows .work-card {
-    /* --w = this card's share of the row (%). One gap's worth is shaved
-       off so a full 3-up row (e.g. 33 + 33 + 33) still fits on the line. */
     width: calc(var(--w, 33) * 1% - var(--col-gap) * 2 / 3);
-    /* --v = where the card sits vertically within the row;
-       --y = an extra manual nudge on top of that. */
     align-self: var(--v, flex-start);
     margin: 0;
     margin-top: var(--y, 0px);
@@ -1507,48 +1168,23 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     }
 }
 
-/* ==================================================================
-   Work page - SQUISH ROWS
-   ==================================================================
-   2 equal cards per <div class="work-row">, fixed width. Cards no
-   longer grow or squish on hover - the frame, image-swap, hover-video
-   and meta are the whole interaction. Used by both grids:
-   <div class="work-scatter work-scatter--squish">.
-   Below 760px it stacks to one full-width column.
-
-   The count lives in two places and they have to agree: PER_ROW in
-   sanity-cards.js (building the rows) and in main.js (repacking them
-   after a filter change).
-   ================================================================== */
 .work-scatter--squish {
     flex-direction: column;
     row-gap: clamp(3rem, 7vw, 6rem);
-    /* --page-inset like every other page, rather than the 1680px cap and
-       7vw gutter this used to carry - that was what made this page sit
-       narrower than the rest of the site. */
     padding-inline: var(--page-inset);
 }
 
-/* Taller than the shared default frame. The grid went from three up to
-   two, so each card is roughly half again as wide as it was - at the old
-   height they read as letterboxes. An inline --h on a card still wins.
-
-   The vh term is what actually applies on most desktops; the rem floor
-   and ceiling only catch very short and very tall viewports. */
 .work-scatter--squish .work-card__frame {
     height: var(--h, clamp(26rem, 52vh, 44rem));
 }
 
 @media (max-width: 760px) {
-    /* stacked and full width, so it is back to one card per row and the
-       desktop height would run off the screen */
     .work-scatter--squish .work-card__frame {
         height: var(--h, clamp(20rem, 46vh, 30rem));
     }
 }
 
 .work-scatter--squish .work-row {
-    /* the usable width once the gutter between the pair is taken out */
     --span: calc(100% - var(--col-gap));
 
     display: flex;
@@ -1557,26 +1193,19 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     width: 100%;
 }
 
-/* A fixed half track rather than flex-grow, so a row holding a single
-   card (after filtering) keeps the same column width as a full row
-   instead of stretching to fill it. */
 .work-scatter--squish .work-row > .work-card {
     flex: 0 0 calc(var(--span) / 2);
     width: auto;
-    min-width: 0;             /* never let a card push the row wider */
+    min-width: 0;
     margin: 0;
 }
 
-/* "In the works" filler tile */
 .work-card--soon { cursor: default; }
 
 .work-card--soon .work-card__frame {
     background: repeating-linear-gradient(-45deg,
         #1e1e1e, #1e1e1e 14px, #262626 14px, #262626 28px);
 }
-
-/* "In the works" tiles keep the normal title/category colours - the
-   striped frame already reads as a placeholder */
 
 @media (max-width: 760px) {
     .work-scatter--squish {
@@ -1590,7 +1219,7 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     }
 
     .work-scatter--squish .work-row > .work-card {
-        flex: none;          /* stop the flex sizing - just stack full width */
+        flex: none;
         width: 100%;
     }
 }
@@ -1603,23 +1232,19 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     display: block;
     position: relative;
     width: 100%;
-    /* default height; --h (set inline, or by the presets below) wins */
     height: var(--h, clamp(20rem, 40vh, 30rem));
     overflow: hidden;
     background-color: var(--color-gray-placeholder);
 }
 
-/* portrait frame - good for vertically-oriented brands (~70% taller) */
 .work-card--tall {
     --h: clamp(34rem, 44vh, 51rem);
 }
 
-/* letterbox frame - good for wide billboard / signage shots */
 .work-card--short {
     --h: clamp(15rem, 19vh, 21rem);
 }
 
-/* empty (placeholder) frames - visible box on the black page */
 .work-card__frame:empty {
     background: repeating-linear-gradient(-45deg,
         #1e1e1e, #1e1e1e 14px, #262626 14px, #262626 28px);
@@ -1639,9 +1264,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     transform: scale(1.05);
 }
 
-/* Second still that cross-fades in over the first on hover. Add a
-   <img class="work-card__img work-card__img--hover"> as the LAST child
-   of .work-card__frame to give any card this behaviour. */
 .work-card__img--hover {
     opacity: 0;
 }
@@ -1655,15 +1277,12 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     flex-direction: column;
     align-items: flex-start;
     gap: 0.35rem;
-    /* margin + padding together are just the gap to the image now that the
-       rule between them is gone. Kept as two values so the title sits
-       exactly where it did before the line was removed. */
     margin-top: var(--space-md);
     padding-top: var(--space-sm);
 }
 
 .work-card__title {
-    font-family: var(--font-marker); /* Plantin */
+    font-family: var(--font-marker);
     font-weight: 400;
     font-size: var(--fs-3);
     line-height: 1.05;
@@ -1671,9 +1290,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     letter-spacing: -0.02em;
 }
 
-/* Short description under the title (projects page only, [data-descriptions]
-   in js/sanity-cards.js; the text is the "Short description" field in the
-   Studio). Body font, full page ink, kept to a readable line length. */
 .work-card__desc {
     display: block;
     max-width: 34em;
@@ -1685,18 +1301,12 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     color: var(--page-ink);
 }
 
-/* (Titles used to swap to italic on hover, with a hidden italic copy
-   under each one reserving the width so the swap never reflowed. Both
-   are gone: the image is the whole hover now.) */
-
-/* See more button under the grid */
 .work-more {
     display: flex;
     justify-content: center;
     margin-top: clamp(3rem, 7vw, 6rem);
 }
 
-/* Phones: single full-width column, still all the same height */
 @media (max-width: 760px) {
     .work-scatter {
         row-gap: clamp(3rem, 11vw, 5rem);
@@ -1714,16 +1324,9 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     }
 }
 
-/* ============================================
-   NEW: About Section (Home Page)
-   ============================================ */
 .about-section {
-    /* no background - inherits the page-wide gradient, fully black by
-       the time it scrolls into view */
 }
 
-/* Parked sections. [hidden] on its own is a UA rule, which any author
-   display declaration outranks, so it is restated here with weight. */
 .about-section[hidden] {
     display: none !important;
 }
@@ -1732,9 +1335,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     display: none !important;
 }
 
-/* Match the portfolio's gutters so the about block lines up with the
-   work grid (and the "DOUBLE DASH" nav logo) instead of sitting in the
-   narrower 1200px .container. */
 .about-section > .container {
     max-width: none;
     padding-inline: var(--page-inset);
@@ -1744,13 +1344,10 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: clamp(2rem, 6vw, 5rem);
-    align-items: stretch;     /* the text column matches the photo's height */
-    justify-items: stretch;   /* was place-items:center, which stopped
-                                 the image filling its column */
+    align-items: stretch;
+    justify-items: stretch;
 }
 
-/* Two equal halves against the photo: the heading sits at the top of
-   the image, the body starts level with its middle. */
 .about-text {
     display: grid;
     grid-template-rows: 1fr 1fr;
@@ -1781,7 +1378,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     margin-top: var(--space-xs);
 }
 
-/* the copy runs in two columns under the heading */
 .about-description {
     columns: 2;
     column-gap: clamp(1.5rem, 3vw, 3rem);
@@ -1792,14 +1388,13 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     font-weight: 300;
     line-height: 1.1;
     margin-bottom: var(--space-md);
-    break-inside: avoid;   /* keep each paragraph whole in one column */
+    break-inside: avoid;
 }
 
-/* "Salam kenal" - the greeting leads in the serif */
 .about-description .salam {
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-style: italic;
-    font-weight: 400;                  /* it ships regular + italic only */
+    font-weight: 400;
     font-size: calc(var(--fs-5) + 4px);
 }
 
@@ -1827,7 +1422,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
         gap: var(--space-xl);
     }
 
-    /* stacked: normal top-down flow, no half-and-half split, one column */
     .about-text {
         display: block;
     }
@@ -1846,107 +1440,10 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 
 }
 
-/* ============================================
-   NEW: Services Section with Stickers
-
-.sticker-branding.visible {
-    transform: rotate(-8deg) translateY(20px) scale(1);
-    opacity: 1;
-}
-
-.sticker-logo.visible {
-    transform: rotate(10deg) translateY(-50px) scale(1);
-    opacity: 1;
-}
-
-.sticker-print.visible {
-    transform: rotate(-5deg) translateY(10px) scale(1);
-    opacity: 1;
-}
-
-.sticker-illustrations.visible {
-    transform: rotate(12deg) translateY(-20px) scale(1);
-    opacity: 1;
-}
-
-@media (max-width: 640px) {
-
-    .sticker-branding.visible {
-        transform: rotate(-5deg) scale(1);
-        opacity: 1;
-    }
-
-    .sticker-logo.visible {
-        transform: rotate(8deg) scale(1);
-        opacity: 1;
-    }
-
-    .sticker-print.visible {
-        transform: rotate(-3deg) scale(1);
-        opacity: 1;
-    }
-
-    .sticker-illustrations.visible {
-        transform: rotate(10deg) scale(1);
-        opacity: 1;
-    }
-
-}
-
-/* ============================================
-   NEW: Updated CTA Section
-
-.cta-section .container {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    align-items: center;
-}
-
-.cta-section .btn {
-    background-color: var(--color-black);
-    color: var(--color-orange);
-    font-size: 1rem;
-}
-
-.cta-section .btn:hover {
-    background-color: transparent;
-    color: var(--color-black);
-    border-color: var(--color-black);
-}
-
-@media (max-width: 640px) {
-
-    .cta-section .container {
-        display: flex;
-        gap: var(--space-xl);
-        align-items: center;
-    }
-
-    .cta-line1,
-
-    .cta-section .container {
-        flex-direction: column;
-    }
-}
-
-/* ============================================
-   NEW: Updated Footer
-
-/* ==================================================================
-   OUTRO - CTA band + full-screen footer
-   ==================================================================
-   Sits at the bottom of every page. The footer carries the brand orange
-   itself rather than the page fading into it. initOutro() still toggles
-   .outro-active on <html>, which the navbar ink keys off.
-   ================================================================== */
-
 .outro {
-    /* the same gutter as every other section, so the footer lines up with
-       the grid and the navbar instead of sitting further in */
     --outro-gutter: var(--page-inset);
     --outro-ink: var(--color-black);
-    --outro-accent: var(--color-blue);      /* indigo #2E2B8A */
-    /* black, same as the ink: the footer carries no second text colour */
+    --outro-accent: var(--color-blue);
     --outro-muted: var(--color-black);
     --outro-line: rgba(0, 0, 0, 0.2);
 
@@ -1954,19 +1451,11 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     color: var(--outro-ink);
 }
 
-/* ── scroll parallax ──────────────────────────────────────── */
-/* Any element with data-parallax="<rate>" drifts as it crosses the
-   viewport; initParallax() in main.js sets --py. Higher rate = more
-   lag. Off below 760px and under prefers-reduced-motion. */
 [data-parallax] {
     transform: translateY(var(--py, 0px));
     will-change: transform;
 }
 
-/* ── CTA band ─────────────────────────────────────────────── */
-/* No box: the two-line heading sits left on the orange outro and the
-   link sits right under it, both inside the site container. The gif
-   rides on the link (.cta-spark). */
 .cta-band {
     display: flex;
     flex-direction: column;
@@ -1976,15 +1465,11 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     max-width: 960px;
     margin-inline: auto;
     padding: clamp(4rem, 10vw, 8rem) var(--container-padding) clamp(6rem, 14vw, 11rem);
-    /* lets the link's slide measure the band's width in cqi */
     container-type: inline-size;
 }
 
 .cta-band__link { align-self: flex-end; }
 
-/* Armed by initCtaSlide(): park the link at the band's left edge
-   (100cqi is the content width, less the link's own width), then let
-   .is-in carry it across to the right. */
 .cta-band.is-armed .cta-band__link {
     opacity: 0;
     transform: translateX(calc(-100cqi + 100%));
@@ -2001,18 +1486,18 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 .cta-band__heading {
     margin: 0;
     color: var(--outro-ink);
-    font-family: var(--font-marker);        /* Plantin */
+    font-family: var(--font-marker);
     font-weight: 400;
     font-size: clamp(3rem, 10vw, 9rem);
     line-height: 0.95;
     letter-spacing: -0.03em;
-    text-transform: none;                   /* beat the global h1-h4 rule */
+    text-transform: none;
 }
 
 .cta-band__hot { font-style: italic; }
 
 .cta-band__link {
-    font-family: var(--font-marker);        /* Plantin, as the heading */
+    font-family: var(--font-marker);
     font-size: var(--fs-4);
     font-weight: 400;
     color: var(--outro-ink);
@@ -2034,13 +1519,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 
 .cta-band__link:hover .cta-band__arrow { transform: translateX(0.25em); }
 
-/* ── hover gif pop ────────────────────────────────────────────
-   Put .gif-pop on any element and drop an
-   <img class="gif-pop__img"> inside it; hovering pops the image
-   up above. Add .gif-pop--below to pop downward instead (used by
-   the navbar logo, which has nothing above it).
-   initCtaSpark() in main.js adds the cursor drift and removes the
-   <img> if the file is missing. */
 .gif-pop { position: relative; }
 
 .gif-pop__img {
@@ -2048,8 +1526,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     left: 50%;
     bottom: calc(100% + 0.6rem);
     width: clamp(160px, 17vw, 260px);
-    /* the global img{max-width:100%} would otherwise clamp this to the
-       width of its trigger - tiny on the navbar logo */
     max-width: none;
     height: auto;
     transform: translate(calc(-50% + var(--gx, 0px)), 10px) rotate(var(--tilt, -5deg)) scale(0.9);
@@ -2075,19 +1551,14 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     transform: translate(calc(-50% + var(--gx, 0px)), 0) rotate(var(--tilt, -5deg)) scale(1);
 }
 
-/* a different lean per instance, so they don't all read as one asset */
 .salam.gif-pop           { --tilt: -8deg; }
 .tagline-strong.gif-pop  { --tilt: -3deg; }
 .cta-spark               { --tilt: 6deg; }
 
-/* no hover on touch - don't leave one stuck open after a tap */
 @media (hover: none) {
     .gif-pop__img { display: none; }
 }
 
-/* "Start a project" - hovering it pops a gif up above the link.
-   Drop your clip in at assets/images/rock-and-roll.webp; if the file
-   isn't there initCtaSpark() removes the <img> so nothing breaks. */
 .cta-spark {
     position: relative;
     display: inline-block;
@@ -2100,7 +1571,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     width: clamp(150px, 19vw, 280px);
     max-width: none;
     height: auto;
-    /* --gx is nudged by the cursor (initCtaSpark in main.js) */
     transform: translate(calc(-50% + var(--gx, 0px)), 10px) rotate(var(--tilt, -5deg)) scale(0.9);
     opacity: 0;
     pointer-events: none;
@@ -2118,17 +1588,11 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     .cta-spark__gif { transition: opacity 0.2s linear; }
 }
 
-/* ── full-screen footer ───────────────────────────────────── */
-/* Two rows of small type pinned to the top and bottom, with the logotype
-   large between and behind them. */
 .site-footer {
-    /* solid orange, painted by the footer itself. The page behind it
-       stays black: it no longer fades to orange on the way down. */
     background-color: var(--color-orange);
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    /* a full screen, and never so short that the logotype meets the links */
     min-height: max(100svh, 720px, 45vw);
     box-sizing: border-box;
     display: flex;
@@ -2168,7 +1632,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     text-underline-offset: 0.2em;
 }
 
-/* ── page links ── */
 .footer-nav {
     display: flex;
     flex-direction: column;
@@ -2176,7 +1639,7 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 }
 
 .footer-nav a {
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-weight: 400;
     font-size: var(--fs-2);
     line-height: 1.05;
@@ -2186,11 +1649,8 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     width: fit-content;
 }
 
-/* An arrow slides in beside the word on hover. It is in the markup from
-   the start, just invisible, so its width is always reserved and the line
-   never jumps. */
 .footer-nav a::after {
-    content: '\2190';   /* ← */
+    content: '\2190';
     display: inline-block;
     margin-left: 0.3em;
     opacity: 0;
@@ -2205,9 +1665,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     transform: none;
 }
 
-/* the logotype in its own indigo, behind the type: sharp at the top,
-   melting into blur at the bottom. Two copies, masked into each other.
-   The burger menu uses a clone of the same block. */
 .footer-art {
     position: relative;
 }
@@ -2216,7 +1673,7 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     position: absolute;
     z-index: -1;
     left: 3%;
-    bottom: clamp(8.5rem, 9vw, 10rem);   /* clears the stacked links */
+    bottom: clamp(8.5rem, 9vw, 10rem);
     width: 94%;
 }
 
@@ -2233,7 +1690,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 
 .footer-art img:last-child {
     --blur: max(3px, 0.7vw);
-    /* padded past the art so the blur is not cut off flat */
     position: absolute;
     top: calc(var(--blur) * -3);
     left: calc(var(--blur) * -3);
@@ -2246,19 +1702,15 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     mask-image: linear-gradient(transparent 40%, #000 80%);
 }
 
-/* names only here; initBurgerSocial() copies the icons into the menu */
 .site-footer .footer-social {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
 }
 
-/* the address is already at the top right, so no Email entry down here */
 .site-footer .footer-social svg,
 .site-footer .footer-social a[aria-label="Email"] { display: none; }
 
-/* desktop: the copyright sits in the middle of the bottom line. Below
-   900px there is no room between the clocks and the social links. */
 @media (min-width: 900px) {
     .site-footer .footer-copyright {
         position: absolute;
@@ -2269,18 +1721,11 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     }
 }
 
-/* the navbar stays put over the outro; both rails clear out */
-
-
 @media (prefers-reduced-motion: reduce) {
     .navbar { transition: none; animation: none; }
     .logo-mark { transition: none; }
 }
 
-/* Phones: one left-hand column (large page links, then small contact, social,
-   copyright), then the logotype, then the clocks on a line along the
-   bottom. The wrappers are dissolved so `order` can arrange the pieces
-   without different markup. */
 @media (max-width: 700px) {
     .site-footer {
         min-height: 0;
@@ -2299,7 +1744,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     .footer-nav { order: 1; }
     .footer-contact { order: 2; }
 
-    /* the page links keep the desktop's large Plantin, so they lead */
     .footer-nav a {
         font-size: var(--fs-2);
         line-height: 1.15;
@@ -2314,7 +1758,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
         line-height: 1.9;
     }
 
-    /* the copyright sits right under the social links */
     .site-footer .footer-copyright {
         order: 4;
         align-self: flex-start;
@@ -2343,14 +1786,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     .footer-places span:first-of-type { margin-right: 0.8em; }
 }
 
-/* ==================================================================
-   PAGE LOADER - liquid dissolve and logotype swipe
-   ==================================================================
-   Hidden by default so the site is never stuck behind it if JS fails.
-   A one-line script in <head> adds .is-loading to <html> before first
-   paint; initPageLoader() in site.js clears it on load (the liquid washes
-   up and off) and puts it back when you click through to another page.
-   ================================================================== */
 .page-loader {
     --swipe: cubic-bezier(0.76, 0, 0.24, 1);
     position: fixed;
@@ -2362,7 +1797,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
-    /* dissolves away once the logotype has mostly left */
     transition: opacity 0.6s ease 0.3s, visibility 0s linear 0.9s;
 }
 
@@ -2373,18 +1807,14 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     transition: none;
 }
 
-/* on the way out the liquid dissolves in over the page you are leaving */
 .is-leaving .page-loader { animation: ddFadeIn 0.45s ease both; }
 
-/* The liquid: a still from the hero's shader. It shows until the live
-   canvas below is drawing, and where that cannot run. */
 .page-loader__wave {
     position: absolute;
     inset: 0;
     background: url(../assets/images/loader-liquid.jpg) center / cover #313187;
 }
 
-/* the same shader, drawing live (see loaderLiquidWorker in site.js) */
 .page-loader__liquid {
     position: absolute;
     inset: 0;
@@ -2393,9 +1823,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     object-fit: cover;
 }
 
-/* A sticker flickering in the middle of the cover between pages (see
-   initPageLoader in js/site.js). Only while leaving or arriving; never on
-   the first entry. */
 .page-loader__sticker {
     position: relative;
     display: none;
@@ -2406,11 +1833,6 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 .is-leaving .page-loader__sticker,
 .is-arriving .page-loader__sticker { display: block; }
 
-/* The percentage, dialling up to 100 while the 3D logo loads (see
-   initPageLoader in js/site.js). First entry only, when the logotype is
-   not shown, so it takes the logotype's spot at the logotype's size: the
-   artwork is 0.2 of its width tall, and plantin's figures are about 0.7em,
-   so font-size = logotype width x 0.2 / 0.7. Hidden as the cover leaves. */
 .page-loader__count {
     position: absolute;
     bottom: 8%;
@@ -2426,20 +1848,16 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 }
 
 .is-leaving .page-loader__count { opacity: 0; }
-/* first entry only: never on the cover between pages */
 html:not(.is-first) .page-loader__count { display: none; }
 
-/* The logotype swipes up into place from its own baseline, holds while the
-   page changes, then carries on up and out. */
 .page-loader__type {
     position: absolute;
     bottom: 8%;
     left: 50%;
-    /* about half the screen, never too small to read on a phone */
     width: min(86%, max(280px, 48vw));
     height: auto;
-    filter: brightness(0) invert(1);   /* indigo artwork turned white... */
-    mix-blend-mode: difference;        /* ...so it inverts the liquid under it */
+    filter: brightness(0) invert(1);
+    mix-blend-mode: difference;
     translate: -50% -100%;
     clip-path: inset(100% 0 0 0);
 }
@@ -2466,65 +1884,38 @@ html:not(.is-first) .page-loader__count { display: none; }
     to   { opacity: 1; }
 }
 
-/* fixed layers cannot paint the reserved scrollbar gutter, so the root
-   colours it while the screen is held under the liquid */
 html.is-loading:not(.is-leaving) { background-color: #313187; }
 
-/* first entry of a visit (.is-first, set by the head script): the dark
-   ground instead of indigo. Between pages keeps the indigo above. */
-/* the liquid starts empty and fills as the number climbs (initPageLoader) */
 .is-first .page-loader { background-color: #0c0c0c; }
 .is-first .page-loader__wave { background-color: #0c0c0c; clip-path: inset(100% 0 0 0); }
 html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
 
-/* don't let the page scroll behind the overlay */
 .is-loading body { overflow: hidden; }
 
-/* Reduced motion: a short plain fade, no logotype */
 @media (prefers-reduced-motion: reduce) {
     .page-loader { transition: opacity 0.2s linear, visibility 0s linear 0.2s; }
     .is-leaving .page-loader { animation-duration: 0.2s; }
     .page-loader .page-loader__type { display: none; }
 }
 
-/* same again for the site's own motion toggle */
 .liquid-hero-reduced .page-loader { transition: opacity 0.2s linear, visibility 0s linear 0.2s; }
 .liquid-hero-reduced.is-leaving .page-loader { animation-duration: 0.2s; }
 .liquid-hero-reduced .page-loader .page-loader__type { display: none; }
 
-/* ==================================================================
-   WORK CATEGORY TAGS + FILTER BAR
-   ==================================================================
-   Both are generated from WORK_CATEGORIES in js/main.js. In the HTML
-   you only ever set  data-cats="logo brand print"  on a .work-card.
-   ================================================================== */
-
-/* ── the pills under each card title ──────────────────────── */
 .work-card__tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;   /* a touch more room to suit the roomier labels */
+    gap: 0.5rem;
 }
 
 .tag {
     display: inline-block;
-    /* Balanced box: the text is trimmed to cap height and baseline, so
-       the padding is measured from the letters themselves and the word
-       sits dead centre (the font's own leading left it low, with more
-       room above than below). Even em padding scales with the text;
-       the sides are a touch wider than top/bottom, which reads as even. */
     text-box: trim-both cap alphabetic;
     padding: 0.55em 0.7em;
-    /* page ink, not the indigo accent: indigo on the black ground is
-       about 1.6:1 and all but disappears */
     border: 1px solid var(--page-ink);
     color: var(--page-ink);
-    /* body font (Forma DJR Micro), in the case the category is written
-       in - no forced caps. 600 renders as Forma's bold (700). */
     font-family: var(--font-body);
     font-size: var(--fs-6);
-    /* no tightening at this small size - negative tracking crowded the
-       letters and left the right side of each word short */
     letter-spacing: 0;
     line-height: 1;
     white-space: nowrap;
@@ -2536,7 +1927,6 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     flex: none;
 }
 
-/* ── filter bar (projects.html only) ──────────────────────────── */
 .work-filters {
     margin: 0 0 clamp(2rem, 5vw, 3.5rem);
     padding-inline: var(--page-inset);
@@ -2548,7 +1938,6 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     gap: 0.5rem;
 }
 
-/* the collapsed toggle is mobile-only */
 .work-filters__toggle { display: none; }
 
 .work-filter {
@@ -2575,9 +1964,6 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     flex: none;
 }
 
-/* The padding above is lopsided on purpose - the trailing icon needs
-   less optical space than a text edge. "All" has no icon, so it needs
-   even padding or its label reads off centre. */
 .work-filter[data-cat="all"] {
     padding-inline: 0.95rem;
 }
@@ -2598,13 +1984,10 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     outline-offset: 3px;
 }
 
-/* [hidden] needs restating - .work-empty sets no display of its own,
-   but an author `display` would beat the UA's [hidden]{display:none}. */
 .work-empty[hidden] {
     display: none !important;
 }
 
-/* Cards settle in after the rows are repacked by a filter change. */
 @keyframes workCardIn {
     from { opacity: 0; transform: translateY(14px); }
     to   { opacity: 1; transform: none; }
@@ -2619,7 +2002,6 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     .work-card--enter { animation: none; }
 }
 
-/* nothing matched */
 .work-empty {
     padding: clamp(2rem, 6vw, 4rem) var(--page-inset);
     font-family: var(--font-marker);
@@ -2635,7 +2017,6 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     .work-filters { padding-inline: var(--container-padding); }
     .work-empty { padding-inline: var(--container-padding); }
 
-    /* ── mobile: the chips collapse into a dropdown ── */
     .work-filters__toggle {
         display: flex;
         align-items: center;
@@ -2700,28 +2081,24 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     .work-filters__chev { transition: none; }
 }
 
-/* ── projects.html page title ─────────────────────────────────── */
 .page-header__title {
     margin: 0;
-    font-family: var(--font-marker);   /* Plantin */
-    font-style: italic;                /* every page title is italic */
+    font-family: var(--font-marker);
+    font-style: italic;
     font-weight: 400;
     font-size: var(--fs-1);
     line-height: 1;
     letter-spacing: -0.04em;
-    text-transform: none;              /* beat the global h1-h4 rule */
+    text-transform: none;
     color: var(--page-ink);
 }
 
-/* Projects page title: "Basic here is written in past tense." - big,
-   centred, orange, italic. Same size as the About page's headings
-   (--fs-2, ~64px on desktop). */
 .pj-statement {
     margin: 0 auto var(--space-xl);
-    text-transform: none;              /* beat the global h1-h4 rule */
+    text-transform: none;
     max-width: 18em;
     text-align: center;
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-style: italic;
     font-weight: 400;
     font-size: var(--fs-2);
@@ -2731,19 +2108,11 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     color: var(--color-orange);
 }
 
-/* the title lines up with the filter bar and the card grid below it */
 .page-header > .container {
     max-width: none;
     padding-inline: var(--page-inset);
 }
 
-/* ============================================
-   ABOUT + CONTACT: match the width of everything else
-
-   Both pages sat in the 1200px .container while the work grid, the
-   case studies and the homepage about section all run to --page-inset.
-   On a wide screen that read as a different site.
-   ============================================ */
 .about-opening > .container,
 .about-reasoning > .container,
 .services-section > .container,
@@ -2754,34 +2123,13 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     padding-inline: var(--page-inset);
 }
 
-/* ============================================
-   ABOUT PAGE (2026)
-
-   Four blocks: what Double Dash is, who runs it, what it does, and
-   how the work happens.
-
-   House rules this follows:
-     - sizes come from the --fs-1..6 tiers, never a raw clamp.
-       fs-1 is the BIGGEST, fs-6 the smallest.
-     - big display lines are Plantin (--font-marker) with
-       text-transform: none, to beat the global uppercase on h1-h4.
-     - small labels are Forma DJR Micro (--font-body) uppercase at --fs-6.
-     - accent is --color-orange, same as every other page.
-   ============================================ */
-/* The about page's running text is the body font (Forma DJR Micro; it was
-   Noto Serif); its headings stay the display serif (Plantin). Scoped to
-   the page's own sections. */
 .page-about .ab-open,
 .page-about .ab-me,
 .page-about .ab-block {
     font-family: var(--font-body);
-    /* no section-wide tightening: each kind of text sets its own below */
     letter-spacing: normal;
 }
 
-/* The about page's running text takes a normal weight (400) instead of
-   the site-wide thin, at the font's own spacing. (It was squeezed to
-   -0.04em, a value left from Noto Serif that crowded Forma's letters.) */
 .page-about .ab-open__body p,
 .page-about .ab-me__body p,
 .page-about .ab-field li,
@@ -2790,59 +2138,43 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     letter-spacing: 0;
 }
 
-/* Big Plantin headings: a slight tightening suits display sizes */
 .page-about .ab-me__title,
 .page-about .ab-label,
 .page-about .forge__name {
     letter-spacing: -0.02em;
 }
 
-/* Small all-caps headings (Logo & Brand, Illustration...): capitals need
-   a little air between them to read at this size, not less */
 .page-about .ab-field h3 {
     letter-spacing: 0.08em;
 }
-
 
 .ab-inset { padding-inline: var(--page-inset); }
 
 .ab-block { padding-block: var(--space-4xl); }
 
-/* ── 1. the opening, on the growing liquid box ──
-   The box itself is css/cta-grow.css + js/cta-grow.js (the "Ready to
-   Rock & Roll?" effect). This is just the text centred on it. */
 .ab-hero__body {
     position: relative;
     z-index: 1;
-    /* the font size lives here so the 40em measure is in the text's own
-       size (~1200px on desktop, close to the full box), not the page's
-       16px. Was 26em, which bunched it up in the middle. */
     font-size: var(--fs-4);
     max-width: 40em;
     margin: 0 auto;
-    /* clear of the box's own side margin (5vw, js/cta-grow.js) plus the
-       usual gutter, so it never touches the box edge */
     padding: 0 calc(5vw + var(--page-inset));
     box-sizing: content-box;
     text-align: center;
     color: var(--color-cream);
-    grid-area: 1 / 1;   /* shares the cell with .ab-hero__promise */
+    grid-area: 1 / 1;
 }
 
-/* "That's the promise." - one line across the whole stage, laid over
-   the opening text in the same grid cell. js/cta-grow.js sizes it to
-   the stage width and stretches it in (data-grow-after) as the box
-   closes to its square, once the opening text has gone. */
 .ab-hero__promise {
     grid-area: 1 / 1;
     position: relative;
     z-index: 1;
-    width: max-content;     /* so the js can read its natural width */
+    width: max-content;
     margin: 0;
     font-family: var(--font-marker);
     font-style: italic;
     font-weight: 400;
-    font-size: 11vw;        /* first paint only; the js fits it exactly */
+    font-size: 11vw;
     line-height: 1;
     letter-spacing: -0.03em;
     white-space: nowrap;
@@ -2851,10 +2183,8 @@ html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
     pointer-events: none;
 }
 
-/* the two halves slide off in opposite directions (js/cta-grow.js) */
 .ab-hero__promise span { display: inline-block; }
 
-/* no motion: no stage hold, so it simply sits under the opening text */
 @media (prefers-reduced-motion: reduce) {
     .ab-hero__promise { grid-area: auto; opacity: 1; }
 }
@@ -2863,7 +2193,7 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 
 .ab-hero__body p {
     margin: 0;
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-style: italic;
     font-size: inherit;
     font-weight: 400;
@@ -2872,7 +2202,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
     text-wrap: balance;
 }
 
-/* the page's h1, kept for screen readers and search only */
 .ab-hero__title {
     position: absolute;
     width: 1px;
@@ -2885,34 +2214,23 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
     border: 0;
 }
 
-/* ── (old) 1. what Double Dash is - no longer on the page ──
-   Opens on the orange ground, same pairing the outro uses at the other
-   end of the site: black ink, indigo for the accent. Everything below
-   it returns to the black page. */
 .ab-open {
     background-color: var(--color-orange);
     color: var(--color-black);
-    /* Half the first screen. svh not vh, so a phone's collapsing URL bar
-       cannot make it taller than intended. min-height, not height, so it
-       still grows if the copy needs more room. */
     min-height: 50svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    /* the top figure is the navbar clearance plus breathing room under it */
     padding-block: calc(var(--space-4xl) + var(--space-lg)) var(--space-2xl);
 }
 
-/* One line, always - it reads as a single phrase and breaking it in
-   the middle spoils that. Since it cannot wrap, the type steps down a
-   tier on narrow screens instead of running off the edge. */
 .ab-statement {
     font-family: var(--font-marker);
     font-style: italic;
     font-weight: 400;
     font-size: var(--fs-2);
     line-height: 1;
-    text-transform: none;              /* beat the global h1-h4 rule */
+    text-transform: none;
     white-space: nowrap;
     margin: 0;
     color: var(--color-black);
@@ -2926,15 +2244,10 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
     .ab-statement { font-size: var(--fs-4); }
 }
 
-/* Runs the full width, single measure. It sits above the headline, so
-   the gap below it is what separates the two; the gap above is the air
-   between it and the navbar. */
 .ab-open__body {
     margin: var(--space-2xl) 0;
 }
 
-/* A lead size: --fs-4 is about half of --fs-2 at the top of its range
-   (1.9rem against 4rem), and still well above body copy. */
 .ab-open__body p {
     font-size: var(--fs-4);
     line-height: 1.3;
@@ -2943,17 +2256,10 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 
 .ab-open__body p:last-child { margin-bottom: 0; }
 
-/* ── 2. who runs it ──
-   The homepage about section's shape at a smaller size: the title sits
-   level with the top of the photo, the body starts level with its
-   middle. The two equal rows are what does that. */
 .ab-me { padding-block: var(--space-4xl); }
 
 .ab-me__grid {
     display: grid;
-    /* the photo takes the smaller share - stretch is what keeps it the
-       same height as the text, which is what puts the body level with
-       its middle, so the width is the only thing to trade */
     grid-template-columns: 1.6fr 1fr;
     gap: var(--space-2xl);
     align-items: stretch;
@@ -2987,7 +2293,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 
 .ab-me__body p:last-child { margin-bottom: 0; }
 
-/* same treatment the homepage gives it */
 .ab-me__body .salam {
     font-family: var(--font-marker);
     font-style: italic;
@@ -3002,12 +2307,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
     object-fit: cover;
 }
 
-/* ── 3. services ──
-   Heading on the left, six groups on the right: Logo & Brand /
-   Illustration / Motion, then Web / Social / Print.
-
-   Same track sizes and gap as .ab-me__grid above, so the groups start
-   on the photo's left edge rather than floating on their own measure. */
 .ab-services {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -3015,7 +2314,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
     align-items: start;
 }
 
-/* same setting as the other two section headings on this page */
 .ab-label {
     font-family: var(--font-marker);
     font-size: var(--fs-2);
@@ -3055,9 +2353,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
     padding-block: 0.25rem;
 }
 
-/* ── 4. FORGE, five columns ── */
-/* The same shape as the services list: the heading sits in the left
-   column of .ab-services and the stages stack down the right. */
 .forge {
     list-style: none;
     margin: 0;
@@ -3067,9 +2362,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
     gap: var(--space-lg);
 }
 
-/* Name and description sit side by side, the same label-then-content
-   shape the section itself uses. baseline so the big serif name lines
-   up with the first line of the copy rather than its box. */
 .forge__col {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -3092,9 +2384,7 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
     margin: 0;
 }
 
-/* ── stacked ── */
 @media (max-width: 1300px) {
-    /* the service groups get tight before the page stacks */
     .ab-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -3106,20 +2396,18 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 
     .ab-label { margin-bottom: var(--space-xs); }
 
-    /* title, body, then photo - normal top-down reading order */
     .ab-me__grid {
         grid-template-columns: 1fr;
         gap: var(--space-lg);
     }
 
     .ab-me__text {
-        display: block;   /* no half-and-half split once it is stacked */
+        display: block;
     }
 
     .ab-me__title { margin-bottom: var(--space-md); }
 
     .ab-me__image img { height: auto; }
-
 
     .ab-block,
     .ab-me { padding-block: var(--space-3xl); }
@@ -3128,43 +2416,14 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 @media (max-width: 560px) {
     .ab-fields { grid-template-columns: 1fr; }
 }
-/* ============================================
-   FORGE PROCESS PAGE
-
-   Frame / Onboard / Refine / Generate / Exhibit. One band per stage,
-   with a rail down the left that tracks which one you are in.
-   Same house rules as the about page above.
-   ============================================ */
 .fg-inset { padding-inline: var(--page-inset); }
 
-/* the word set as five separate letters so they can be spread to the
-   full measure - flex, not letter-spacing, which leaves a gap hanging
-
-.fg-word__letter { display: block; }
-
-/* ── stacked ── */
 @media (max-width: 900px) {
-    /* the rail needs a margin of its own to sit in, and there is not
-       one any more */
     .fg-rail { display: none; }
 
     .fg-stage { padding-block: var(--space-3xl); }
 }
 
-/* ============================================
-   NAV TINT
-
-   A section marked [data-nav-tint] is a coloured band the bar should
-   blend into while it is over it. The bar carries that colour, and
-   switches to the site's black once the band scrolls out from under
-   it. initNavTint in main.js does the toggling.
-
-   The ink flips with it: the logo is a fixed-colour SVG loaded as an
-   <img>, so it cannot inherit currentColor - brightness(0) gives it
-   the same solid-black treatment the footer logotype gets on orange.
-   ============================================ */
-
-/* cream over the dark hero and the dark takeover sheet */
 .page-home .navbar:not(.is-solid) .logo,
 .page-home .navbar:not(.is-solid) .nav-link-cycle,
 .page-home .navbar:not(.is-solid) .nav-links a,
@@ -3181,7 +2440,6 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 
 .page-home .navbar:not(.is-solid) .motion-toggle { border-color: var(--color-cream); }
 
-/* black over the two orange bands */
 .navbar.is-tinted .logo,
 .navbar.is-tinted .nav-link-cycle,
 .navbar.is-tinted .nav-links a,
@@ -3198,33 +2456,12 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 
 .navbar.is-tinted .motion-toggle { border-color: var(--color-black); }
 
-/* The hand-rolled version of this is gone: initNavTint used to watch for
-   a coloured band and flip the ink by hand. The difference blend does the
-   same job continuously and for every colour, not just the orange one.
-   .is-tinted is still toggled by main.js and now styles nothing.
-
-   The one case the blend cannot read is the takeover menu, which paints
-   its sheet ABOVE the page but BELOW the bar - so the bar would invert
-   against the page it can no longer see. Blending is switched off while
-   the menu is open and the ink set explicitly. */
-/* the doubled class outranks the homepage's cream rules above */
 html.menu-open .navbar.navbar .logo,
 html.menu-open .navbar.navbar .nav-link-cycle,
 html.menu-open .navbar.navbar .nav-links a { color: var(--color-black); }
 html.menu-open .navbar.navbar .logo-mark { filter: brightness(0); }
 html.menu-open .navbar.navbar .mobile-menu-toggle span { background-color: var(--color-black); }
 
-/* ============================================
-   BODY COPY WEIGHT
-
-   Thin (100), the weight the homepage About section has always used,
-   applied to prose everywhere so the site reads consistently.
-
-   Set per-selector rather than on body: nav links, form labels and
-   inputs, the filter chips, the category tags and the footer base all
-   declare no weight of their own, so a global rule
-   would thin those out too, which is not what is wanted.
-   ============================================ */
 .about-description p,
 .ab-open__body p,
 .ab-me__body p,
@@ -3236,13 +2473,6 @@ html.menu-open .navbar.navbar .mobile-menu-toggle span { background-color: var(-
     font-weight: 300;
 }
 
-/* ============================================
-   MOTION TOGGLE
-
-   Moved here from liquid-hero.css. It used to be a hero control, so
-   it lived in the hero stylesheet - but the projects page does not
-   load that file, so the button rendered there completely unstyled.
-   ============================================ */
 .motion-toggle {
     display: inline-flex;
     align-items: center;
@@ -3288,13 +2518,6 @@ html.menu-open .navbar.navbar .mobile-menu-toggle span { background-color: var(-
     .motion-toggle__icon { animation: none; }
 }
 
-/* ============================================
-   NAV ACTIONS: motion toggle + burger
-
-   The toggle keeps its own look (see .motion-toggle in liquid-hero.css),
-   it has just moved out of the hero and into the bar so it is reachable
-   from the projects page too.
-   ============================================ */
 .navbar .nav-actions {
     grid-column: 3;
     grid-row: 1;
@@ -3304,9 +2527,6 @@ html.menu-open .navbar.navbar .mobile-menu-toggle span { background-color: var(-
     gap: var(--space-sm);
 }
 
-/* The bar's height is set by its tallest item, so this must stay well
-   under it. nowrap matters: "Reduce Motion" wrapping to two lines is
-   what makes the pill taller than the bar and pushes the nav down. */
 .navbar .motion-toggle {
     padding: 0.3rem 0.7rem;
     font-size: 0.62rem;
@@ -3321,7 +2541,6 @@ html.menu-open .navbar.navbar .mobile-menu-toggle span { background-color: var(-
 }
 
 @media (max-width: 640px) {
-    /* keep the words: a bare dot gives no clue what it does */
     .navbar .motion-toggle {
         padding: 0.28rem 0.55rem;
         font-size: 0.55rem;
@@ -3329,69 +2548,41 @@ html.menu-open .navbar.navbar .mobile-menu-toggle span { background-color: var(-
     }
 }
 
-/* ============================================
-   REDUCED MOTION: the work grids
-
-   .liquid-hero-reduced is set by the toggle and persists across pages.
-   The grow-and-squish this used to cancel is gone for everyone now, so
-   what is left is the hover transitions themselves.
-   ============================================ */
 .liquid-hero-reduced .work-card,
 .liquid-hero-reduced .work-card__frame,
 .liquid-hero-reduced .work-card__img {
     transition: none;
 }
 
-/* the second still still swaps in, it just does not fade */
 .liquid-hero-reduced .work-card__img--hover {
     transition: none;
 }
 
-/* parallax offsets are written as --py by initParallax; neutralise them */
 .liquid-hero-reduced .work-card {
     --py: 0px;
     --p: 0;
 }
 
 @media (max-width: 560px) {
-    /* no room for two columns inside a column: name over description */
     .forge__col {
         grid-template-columns: 1fr;
         gap: var(--space-xs);
     }
 }
 
-/* ============================================
-   HIDE THE BAR ON THE WAY DOWN
-
-   Nothing about the bar changes but this: it reuses the transform
-   transition already declared on .navbar, so the backdrop, the tint,
-   the compact outro state and everything else behave as before.
-   ============================================ */
-/* initNavHide() in main.js adds .is-hidden while scrolling down */
 .navbar.is-hidden {
     transform: translateY(-100%);
 }
 
-/* the footer is a full screen with its own links (initOutro) */
 html.footer-reached:not(.menu-open) .navbar {
     transform: translateY(-110%);
     pointer-events: none;
 }
 
-/* The takeover menu is anchored to the bar and its close button lives
-   in it, so sliding away mid-menu would strand the visitor. */
 .menu-open .navbar.is-hidden {
     transform: none;
 }
 
-/* --------------------------------------------------------------------------
-   404
-   Borrows the page-header type and the standard button. Only the muted
-   code above the heading and the stacking are new here.
-   -------------------------------------------------------------------------- */
-/* a full screen; the content sits in the middle of it, clear of the
-   fixed navbar at the top */
 .notfound {
     box-sizing: border-box;
     min-height: 100svh;
@@ -3425,23 +2616,6 @@ html.footer-reached:not(.menu-open) .navbar {
     text-underline-offset: 0.25em;
 }
 
-/* ==================================================================
-   "EXPLORE MORE WORK" - a row of project cards, from Sanity
-   ==================================================================
-   Used at the foot of the about page and every case study. The cards
-   themselves are the normal .work-card; these rules only lay them out
-   in an even row and size the type down. Unscoped on purpose, so any
-   page can drop the markup in:
-
-     <section class="abm-section abm-more">
-       <h2 class="abm-more__title">Explore more work</h2>
-       <div class="work-scatter abm-cards" data-sanity-cards
-            data-random data-limit="3"></div>
-     </section>
-   ================================================================== */
-/* Space above as well as below, so on a case study it does not sit hard
-   against the last picture. (The about page overrides this with its own
-   .abm-section rhythm.) */
 .abm-more {
     padding-block: var(--abm-space, clamp(5rem, 10vw, 10rem));
 }
@@ -3449,13 +2623,12 @@ html.footer-reached:not(.menu-open) .navbar {
 .abm-more__title {
     margin: 0 0 var(--space-2xl);
     text-align: center;
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-weight: 400;
     font-size: var(--fs-3);
-    text-transform: none;              /* beat the global h1-h4 rule */
+    text-transform: none;
 }
 
-/* the cards arrive in rows of two; dissolve the rows into one grid */
 .abm-cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3466,7 +2639,6 @@ html.footer-reached:not(.menu-open) .navbar {
 
 .abm-cards .work-row { display: contents; }
 
-/* the scatter grid sizes cards by nth-child; this is one even row */
 .abm-cards .work-card {
     width: auto !important;
     margin: 0 !important;
@@ -3494,23 +2666,13 @@ html.footer-reached:not(.menu-open) .navbar {
     .abm-cards { grid-template-columns: 1fr; }
 }
 
-/* Orange swipe reveal on project cards, the same move the homepage ones
-   make: each frame starts under an orange block that slides off to the
-   right as the card comes into view.
-
-   Used by any grid carrying data-reveal (the projects page and the
-   "Explore more work" rows). Only armed once js/sanity-cards.js adds
-   .cards-reveal to <html>, so the pictures are never stuck behind an
-   orange block if the script does not run or the visitor has reduced
-   motion on. --card-reveal-time is the swipe speed, per page. */
 .cards-reveal .work-card__frame::after {
     content: '';
     position: absolute;
     inset: 0;
-    z-index: 2;   /* above the image, the hover image and the video */
+    z-index: 2;
     background: var(--color-orange);
     pointer-events: none;
-    /* anchored right, so shrinking it uncovers the image from the left */
     transform-origin: 100% 50%;
     transform: scaleX(1);
     transition: transform var(--card-reveal-time, 0.45s)
@@ -3521,35 +2683,13 @@ html.footer-reached:not(.menu-open) .navbar {
     transform: scaleX(0);
 }
 
-/* ======================================================================
-   css/liquid-hero.css
-   ====================================================================== */
-/* ============================================
-   LIQUID HERO - homepage gradient hero
-   ============================================ */
-
-/* The gradient canvas is fixed behind the whole page (see
-   .liquid-hero__bg). It fades out to the page ground as you scroll
-   toward the .hero-divider, so everything below reads as the light
-   page. This file loads after styles.css on the homepage, so it has to
-   name the same token rather than a raw colour - otherwise it quietly
-   overrides the ground for this one page. */
 body {
     background-color: var(--page-bg);
 }
 
-/* (The page used to fade to brand orange on reaching the footer. The
-   footer paints its own solid orange now, so the ground stays black.) */
-
-
-/* Past the hero the gradient keeps animating but drops out of focus, so
-   it reads as ambient colour behind the work instead of competing with
-   it. The opacity drop is what keeps the page ink readable over it -
-   blur alone would still leave a dark ground under dark text. */
 @media (prefers-reduced-motion: reduce) {
     .liquid-hero__bg { transition: none; }
 }
-
 
 .liquid-hero {
     position: relative;
@@ -3558,25 +2698,16 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    /* clip the horizontal spill of the oversized 3D logo canvas (it's
-       230% wide) so it never widens the page, but leave the vertical
-       axis visible so the logo can still drift up/down on scroll */
     overflow-x: clip;
     background: transparent;
 }
 
-/* Delayed / "pinned" scroll before the content below: the gradient
-   shrinks to the square during this hold (js/hero-shrink.js).
-   Armed on every device with motion on (phones too, so the scroll is the
-   same length as desktop) when <html> carries .has-hero-pin.
-   svh, not vh: the phone address bar showing/hiding would otherwise
-   change these heights mid-scroll. */
 .hero-pin {
     position: relative;
 }
 
 .has-hero-pin .hero-pin {
-    height: 200vh;  /* 1 extra screen of hold; raise/lower to taste */
+    height: 200vh;
     height: 200svh;
 }
 
@@ -3588,12 +2719,7 @@ body {
     min-height: 0;
 }
 
-/* WebGL gradient canvas - fixed to the viewport and pinned behind
-   every section. The page background shows it from the top down until
-   an opaque section (the .hero-divider onward) scrolls over it. */
 .liquid-hero__bg {
-    /* 0 = sharp hero, 1 = fully out of focus. initHeroBgFade() writes this
-       inline per scroll frame on the homepage. */
     --amb: 0;
 
     position: fixed;
@@ -3603,27 +2729,13 @@ body {
     height: 100%;
     z-index: -1;
 
-    /* All three read --amb, so they move together with the scroll. No
-       transition on purpose: the value already IS the scroll position, and
-       easing it would only make the blur lag behind the page.
-
-       The scale is there because a blur samples past the element's edges,
-       so an unscaled canvas shows a soft transparent band down all four
-       sides. Growing it with the blur keeps those edges off-screen. */
     opacity: calc(1 - var(--amb) * 0.7);
     filter: blur(calc(var(--amb) * 90px)) saturate(calc(1 + var(--amb) * 0.5));
     transform: scale(calc(1 + var(--amb) * 0.5));
 }
 
-/* Pages with no hero start fully out of focus. The homepage writes an
-   inline --amb over the top of this. */
 .liquid-hero__bg.is-ambient { --amb: 1; }
 
-/* Centered brand mark.
-   The mark is a touch heavier on its right side, so a small left shift
-   optically centres it. (Value is % of the viewport - the old -11% was
-   left over from when the hero had a headline block beside the logo and
-   is far too much now.) */
 .liquid-hero__content {
     position: relative;
     z-index: 2;
@@ -3632,30 +2744,17 @@ body {
     align-items: center;
     justify-content: center;
     padding: var(--space-lg);
-    /* translateX = optical centring. No vertical drop now that the
-       tagline is gone: the mark sits in the middle of the screen. */
     transform: translate(-3%, 0);
-    /* Let the cursor drive the gradient through the mark. */
     pointer-events: none;
 }
 
-/* Tagline on the background plane, behind the logo. Driven by
-   initHeroTagline() in main.js for the parallax + fade on scroll. */
 .liquid-hero__tagline {
     position: absolute;
     top: 16%;
     left: 0;
     right: 0;
     margin: 0 auto;
-    z-index: 1; /* above the gradient (0), below the logo (2) */
-    /* vw-based so the block keeps the same proportions / wrap across
-       desktop sizes; phones get a bump below.
-
-       The width is derived from the font size rather than set on its own,
-       so the measure stays a fixed number of ems however wide the screen
-       is - which is what decides where the lines break. --tag-measure is
-       that number: raise it if "Forging a Path Forward" wraps, lower it
-       to pull the lines closer together. */
+    z-index: 1;
     --tag-font: 3.6vw;
     --tag-measure: 10.8;
     width: calc(var(--tag-font) * var(--tag-measure));
@@ -3666,67 +2765,39 @@ body {
     font-size: var(--tag-font);
     line-height: 1.08;
     letter-spacing: -0.015em;
-    text-transform: none; /* override the global h1-h4 uppercase */
+    text-transform: none;
     color: var(--color-cream);
-    pointer-events: none; /* never intercept the cursor -> gradient/tilt effects */
+    pointer-events: none;
     will-change: transform, opacity;
 }
 
-/* "Brand Systems" and "Digital Designs" are no longer picked out: no
-   italic, no underline, no hover. The spans are left in the markup as a
-   hook in case they get a treatment again, and they deliberately carry
-   no pointer-events, so the cursor passes straight through to the liquid
-   gradient behind the tagline. */
-
-/* Heavier tail phrase. Plantin has a real bold, so this is the true
-   700 weight. */
 .liquid-hero__tagline .tagline-strong {
-    /* its own line, and never split across two */
     display: block;
     white-space: nowrap;
-    /* the tagline is pointer-events:none so the cursor reaches the
-       gradient; this phrase opts back in so its gif pop can fire */
     pointer-events: auto;
 }
 
-/* The tagline sits at z-index 1, below the logo at 2, so its gif would
-   pop out behind the mark. Lift the whole layer only while it's hovered. */
 .liquid-hero__tagline:has(.gif-pop:hover) {
     z-index: 5;
 }
 
-/* Band between the hero and the work section. Transparent - it sits on
-   the page-wide gradient background, which is still mostly liquid here. */
 .hero-divider {
-    /* one full screen tall, with the phrase centred in it. 100svh stops
-       the mobile address bar from changing the height */
     height: 100vh;
     height: 100svh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding-inline: clamp(6rem, 24vw, 19.5rem);
-    /* clip only sideways: the phrase is pinned mid-screen and must not
-       be cut off by the section's bottom edge as it scrolls away */
     overflow-x: clip;
     text-align: center;
 }
 
-/* the forced break only applies on phones, where the phrase is two lines */
 .hero-divider__br { display: none; }
 
-/* Until js/site.js has run its first scroll update, show the phrase in the
-   pose that update settles on at scroll 0 (STRETCH_X / STRETCH_Y there), so
-   the first script frame doesn't jump it on screen. The script adds
-   .hero-js-ready when it takes over. */
 .has-hero-pin:not(.hero-js-ready) .hero-divider__text {
     transform: scale(0.9, 2.2);
 }
 
-/* Hold the phrase back until its serif has loaded and js/site.js has fitted
-   it, so the font swap and the resize don't show as the text jumping. The
-   script adds .phrase-ready; the animation is a fallback that shows it after
-   3s whatever happens. */
 @keyframes phraseShow {
     to { visibility: visible; }
 }
@@ -3739,48 +2810,28 @@ html:not(.phrase-ready) .hero-divider__text {
 .hero-divider__text {
     margin: 0;
     white-space: nowrap;
-    font-family: var(--font-marker); /* Plantin */
-    /* Plantin has real bold and bold italic, so any weight here is the
-       true face, not a browser-made one */
+    font-family: var(--font-marker);
     font-style: italic;
-    /* tier 1 floor (~47px mobile / 120px desktop) but keeps growing
-       on ultra-wide screens so it still spans the band */
     font-size: max(var(--fs-3), 4vw);
     line-height: 1;
     letter-spacing: -0.01em;
     text-transform: none;
-    color: var(--color-orange); /* off-white #FAFAFF, the light text colour */
-    /* sits behind the spinning mark (z-index 2) */
+    color: var(--color-orange);
     position: relative;
     z-index: 1;
-    /* --work-fade (0 -> 1, written by initHeroBgFade()) fades it out as the
-       projects come in, and it recedes 6% as it goes - the same amount the
-       stacked cards shrink by, so it reads as the first card of the same
-       deck. No blur: the phrase carries mix-blend-mode, and a filter on a
-       blended layer is re-rendered and re-blended every frame. Both
-       properties here are compositor-only. */
     opacity: calc(1 - var(--work-fade, 0));
     scale: calc(1 - var(--work-fade, 0) * 0.06);
 }
 
-/* Holds the three.js <canvas> (the extruded 3D logo) and the flat
-   <img>, which shows until the 3D build is ready and as the
-   no-WebGL fallback. */
 .liquid-hero__mark-tilt {
     position: relative;
-    /* moves the mark right by the same amount as PIVOT_OFFSET_X (15 of the
-       209 SVG units across the mark, about 7.2% of its width) */
     translate: 6.4% 0;
-    /* blurs with the divider phrase as the projects come in, then fades */
     filter: blur(calc(var(--work-p, 0) * 24px));
     opacity: calc(1 - var(--work-fade, 0));
     width: clamp(300px, 56vw, 760px);
     aspect-ratio: 209 / 140;
 }
 
-/* The canvas is drawn larger than the logo box so the model never
-   clips against the canvas edge as it tilts/spins. Kept in sync with
-   CANVAS_OVERSCAN in js/logo-3d.js. */
 .liquid-hero__mark-tilt canvas {
     position: absolute;
     left: 50%;
@@ -3791,8 +2842,6 @@ html:not(.phrase-ready) .hero-divider__text {
     display: block;
     opacity: 0;
     transition: opacity 0.6s ease;
-    /* the oversized canvas overlaps siblings once the hero drops its
-       overflow clip - cursor logic lives on window, so it needs no hits */
     pointer-events: none;
 }
 
@@ -3803,22 +2852,25 @@ html:not(.phrase-ready) .hero-divider__text {
     height: 100%;
     object-fit: contain;
     transition: opacity 0.6s ease;
-    /* Full size at the top, like the 3D logo; js/logo-3d.js shrinks it
-       with the gradient square (heroScale). */
     transform: scale(1);
 }
 
 .liquid-hero__mark-tilt.is-3d canvas { opacity: 1; }
 .liquid-hero__mark-tilt.is-3d .liquid-hero__mark { opacity: 0; }
 
-/* ------------------------------------------------------------------
-   Tablet + phone. The desktop's absolute layout doesn't hold on these
-   aspect ratios, so rebuild the tagline-over-logo stack as a centred
-   column. These blocks are LAST in the file on purpose - they must
-   win over the unscoped .liquid-hero__mark* rules above.
-   Note: the logo SIZE bump is phones-only (<=640); tablet keeps the
-   desktop mark size.
-   ------------------------------------------------------------------ */
+/* Touch screens: a tighter canvas (just past the screen edges) and no blur
+   filter over it, both far too costly to redraw every frame on a phone. */
+@media (pointer: coarse), (max-width: 640px) {
+    .liquid-hero__mark-tilt {
+        filter: none;
+    }
+
+    .liquid-hero__mark-tilt canvas {
+        width: 135% !important;
+        height: 160% !important;
+    }
+}
+
 @media (max-width: 1024px) {
     .liquid-hero {
         flex-direction: column;
@@ -3840,23 +2892,16 @@ html:not(.phrase-ready) .hero-divider__text {
     }
 }
 
-/* Phones: let the mark run edge to edge (and past, clipped) so it
-   dominates the hero. Keep in sync with logo-3d.js SMALL_SCREEN. */
 @media (max-width: 640px) {
-    /* the wider phone mark needs less of the desktop left nudge to read as
-       centred; this is the value to tune */
     .liquid-hero__content {
         transform: translate(-1%, 0);
     }
 
-    /* on phones the opening line stays in the centred stack above the mark,
-       so the two start together in the middle of the screen */
     .liquid-hero__tagline {
         width: 88vw;
         font-size: max(9vw, 2.1rem);
     }
 
-    /* the phrase is wider than the phone measure, so let it wrap again */
     .liquid-hero__tagline .tagline-strong {
         display: inline;
         white-space: normal;
@@ -3864,27 +2909,17 @@ html:not(.phrase-ready) .hero-divider__text {
 
     .liquid-hero__mark-tilt {
         width: 130vw;
-        /* less than desktop: the phone mark is much wider. Tuned so the
-           mark's body sits on the screen centre (was 4.6%, which left it
-           ~2.3% of the screen right of centre) */
         translate: 2.35% 0;
     }
 
     .liquid-hero__mark {
-        transform: scale(1);   /* full size at the top, as on desktop */
+        transform: scale(1);
     }
 
-    /* Same full-screen band as desktop (was 40svh + 25svh margin, which
-       made the phone scroll much shorter). The phrase itself is fixed
-       mid-screen now, so this is just scroll space. */
     .hero-divider {
-        /* the side padding meant for desktop left ~200px for the phrase;
-           give it the page gutter instead */
         padding-inline: var(--space-md);
     }
 
-    /* bigger on phones, set on two lines ("For Dreamers" / "& Daredevils"),
-       and behind the mark (z-index 1), so the logo ends up above it */
     .hero-divider__text {
         text-align: center;
         font-size: var(--fs-1);
@@ -3915,11 +2950,6 @@ html:not(.phrase-ready) .hero-divider__text {
     pointer-events: auto;
 }
 
-/* Reduce-motion toggle */
-
-/* Reduce motion: the divider phrase sits up under the mark instead of
-   mid-screen. The mark keeps its usual start position. Placed last so it
-   wins over the breakpoint rules above. */
 @media (prefers-reduced-motion: reduce) {
     .hero-divider {
         height: auto;
@@ -3936,12 +2966,6 @@ html.liquid-hero-reduced .hero-divider {
     padding-bottom: 12vh;
 }
 
-/* ------------------------------------------------------------------
-   Intro line, bottom-left of the hero: what I do, in one sentence.
-   It is the page's h1. Sits on the same left edge as the nav logo,
-   above the gradient and the "For Dreamers" phrase, and scrolls away
-   with the hero.
-   ------------------------------------------------------------------ */
 .liquid-hero__intro {
     position: absolute;
     left: var(--page-inset);
@@ -3949,31 +2973,21 @@ html.liquid-hero-reduced .hero-divider {
     z-index: 3;
     max-width: 17em;
     margin: 0;
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-weight: 400;
     font-size: var(--fs-4);
     line-height: 1.1;
     letter-spacing: -0.01em;
-    text-transform: none;   /* override the global h1 uppercase */
+    text-transform: none;
     text-wrap: balance;
     color: var(--color-cream);
 }
 
-/* With the hero pinned the line is fixed to the screen, so it stays at the
-   bottom while the hero scrolls away without any script holding it there.
-   It used to be absolute inside the hero and have its own scroll cancelled
-   by a per-frame translateY (js/hero-shrink.js): scrolling runs on the
-   compositor, the script runs a frame behind it, and the line visibly
-   jittered against the page on phones. Fixed is placed by the compositor
-   with no script involved. Only the slide off to the left is still driven
-   by script, and that moves the way scroll does anyway.
-   Without the pin (reduced motion) it stays absolute and scrolls away. */
 .has-hero-pin .liquid-hero__intro {
     position: fixed;
     will-change: transform;
 }
 
-/* the tail phrase keeps its synthetic bold and its hover gif */
 .liquid-hero__intro .tagline-strong {
     text-decoration: underline;
     font-style: italic;
@@ -3988,28 +3002,8 @@ html.liquid-hero-reduced .hero-divider {
     }
 }
 
-/* ======================================================================
-   css/hero-shrink.css
-   ====================================================================== */
-/* ============================================
-   HERO SHRINK - the gradient background
-   pulls in from the screen edges into a centred
-   square as the hero is held, then the square
-   scrolls up and off the screen with the page.
-
-   js/hero-shrink.js writes these on .hero-frame
-   every scroll frame:
-     --inset-x / --inset-top / --inset-bottom  px cut from each side
-     --shrink               0 -> 1 progress
-     --lift                 px scrolled up after
-   ============================================ */
-
 .hero-frame {
-    /* the value to tune: the square's side as a fraction of the screen's
-       shorter side (read by the js). 0.45 on a 1440x900 screen = 405px.
-       The logo ends at 80% of this (LOGO_IN_SQUARE in js/logo-3d.js) */
     --frame-square: 0.45;
-    /* how much the gradient itself shrinks inside the card */
     --frame-scale: 0.12;
 
     --inset-x: 0;
@@ -4018,13 +3012,10 @@ html.liquid-hero-reduced .hero-divider {
     --shrink: 0;
     --lift: 0;
 
-    /* takes over the canvas's old fixed, behind-everything slot */
     position: fixed;
     inset: 0;
     z-index: -1;
 
-    /* clip-path, not width/height: the canvas never resizes, so the
-       WebGL buffer is never rebuilt mid-scroll */
     clip-path: inset(
         calc(var(--inset-top) * 1px)
         calc(var(--inset-x) * 1px)
@@ -4033,45 +3024,21 @@ html.liquid-hero-reduced .hero-divider {
     transform: translate3d(0, calc(var(--lift) * -1px), 0);
 }
 
-/* The canvas now lives inside the frame, so it fills the frame instead
-   of being fixed to the viewport itself. */
 .hero-frame .liquid-hero__bg {
     position: absolute;
     z-index: auto;
 }
 
-/* While the effect is on (js adds .is-active), the card stays sharp and
-   shrinks with the frame. The old blur-out behind the work is dropped:
-   the square has already scrolled away by then. */
 .hero-frame.is-active .liquid-hero__bg {
     opacity: 1;
     filter: none;
     transform: scale(calc(1 - var(--shrink) * var(--frame-scale)));
 }
 
-/* (The topographic lines' styles, .topo-bg, moved to css/styles.css -
-   every page has them now.) */
-
-/* "For Dreamers & Daredevils." - fixed mid-screen, layered between the
-   topo lines (-3) and the gradient (-1). The full-screen gradient hides
-   it at first; as the square shrinks it shows around the edges, and once
-   the square has left it is there on its own until the projects come in
-   (the fade + recede from --work-fade, in the rule further up).
-
-   Its .hero-divider section stays in the page as empty scroll space.
-
-   js/hero-shrink.js sets the font size so the line spans the screen
-   width. On phones the <br> splits it into two lines, each sized to
-   span the width. */
 .hero-divider__text {
-    /* difference blend: the phrase inverts whatever it sits over, so it
-       cuts through the montage square and reads as orange on the black
-       page either side of it */
     mix-blend-mode: difference;
 
     position: fixed;
-    /* centred on the hero's height (100svh), like the square and logo,
-       so it stays lined up on phones when the address bar hides */
     top: 50vh;
     top: 50svh;
     left: 50%;
@@ -4081,44 +3048,15 @@ html.liquid-hero-reduced .hero-divider {
     margin: 0;
     white-space: nowrap;
     text-align: center;
-    font-size: 12vw;   /* fallback until the script has measured it */
+    font-size: 12vw;
     line-height: 0.95;
     pointer-events: none;
 }
 
-/* (The homepage project cards, their orange swipe and their sticky stack
-   are gone: the homepage portfolio is the full-screen deck built by
-   js/work-deck.js, styled at the end of this file. The reduced-motion note
-   that lived here went with them - the deck simply shows stills.) */
-
-/* ======================================================================
-   css/montage.css
-   ====================================================================== */
-/* ============================================
-   MONTAGE - a square of work behind the
-   "For Dreamers & Daredevils" phrase.
-
-   Same size and place as the gradient square the
-   hero shrinks into, so once that square lifts
-   away this one takes over the space.
-
-   Layering, from the back: topo lines and this
-   square both sit at -3, and this comes after
-   them in the markup, so it paints over the
-   lines; the phrase is at -2, above it; the
-   gradient frame is at -1, above that.
-
-   js/montage.js swaps the picture every half
-   second and writes --montage-in as it fades up.
-   ============================================ */
-
 .montage {
-    /* keep in sync with --frame-square in css/hero-shrink.css */
     --montage-square: 0.45;
 
     position: fixed;
-    /* centred on the hero's height, exactly like the phrase in front of
-       it, so the two line up however tall the screen is */
     top: 50vh;
     top: 50svh;
     left: 50%;
@@ -4129,10 +3067,6 @@ html.liquid-hero-reduced .hero-divider {
     overflow: hidden;
     pointer-events: none;
 
-    /* --montage-in fades it up once the gradient square has gone;
-       --montage-out takes it away again, but only once the first project
-       card has covered it (js/montage.js), so the fade happens out of
-       sight. No blur. */
     opacity: calc(var(--montage-in, 0) * (1 - var(--montage-out, 0)));
 }
 
@@ -4145,34 +3079,13 @@ html.liquid-hero-reduced .hero-divider {
     display: block;
 }
 
-/* Reduced motion: no cycling (js/montage.js leaves a single still), and
-   no square at all if the script never runs. */
 @media (prefers-reduced-motion: reduce) {
     .montage { opacity: calc(var(--montage-in, 0) * (1 - var(--montage-out, 0))); }
 }
 
-/* ======================================================================
-   css/cta-grow.css
-   ====================================================================== */
-/* ============================================
-   CTA GROW - the hero's shrink in reverse
-   for "Ready to Rock & Roll?".
-
-   The stage is held for 1.4 screens of scroll
-   (.cta-pin is 2.4 screens tall, the stage is
-   sticky). js/cta-grow.js grows the liquid box
-   from a small centred square out to near full
-   screen, leaving a margin on every side, brings
-   the CTA in on top of it, then rests on the
-   finished CTA before the section lets go.
-
-   js writes on .cta-frame: --it / --ix / --ib,
-   the px cut from the top, sides and bottom.
-   ============================================ */
-
 .cta-pin {
     position: relative;
-    height: 240vh;   /* 1.4 screens of hold: grow, then a rest on the finished CTA */
+    height: 240vh;
     height: 240svh;
 }
 
@@ -4207,9 +3120,6 @@ html.liquid-hero-reduced .hero-divider {
     display: block;
 }
 
-/* The shark waits in the middle of the small square and fades out as the
-   words arrive (js, CTA GROW). The art is centred in its file, and the
-   frame is inset evenly, so the middle of the stage is the middle of both. */
 .cta-shark {
     position: absolute;
     left: 50%;
@@ -4220,12 +3130,9 @@ html.liquid-hero-reduced .hero-divider {
     pointer-events: none;
 }
 
-/* motion off: the words are there from the start, so no shark over them */
 @media (prefers-reduced-motion: reduce) { .cta-shark { display: none; } }
 html.liquid-hero-reduced .cta-shark { display: none; }
 
-/* The CTA sits centred on the box, in off-white so it reads on the
-   gradient. Its opacity is set by the js as the box fills out. */
 .cta-stage .cta-band {
     position: relative;
     z-index: 1;
@@ -4241,18 +3148,12 @@ html.liquid-hero-reduced .cta-shark { display: none; }
     color: var(--color-cream);
 }
 
-/* Reduced motion: no hold and no grow - the box is simply full size */
 @media (prefers-reduced-motion: reduce) {
-    /* .ab-hero named too: its own height rule below is the more specific
-       of the two, so .cta-pin alone would not beat it here */
     .cta-pin,
     .cta-pin.ab-hero { height: auto; }
     .cta-stage { position: relative; }
 }
 
-/* The About opener runs this in reverse and ends on "That's the promise.",
-   so it wants less hold than the CTA at the foot of a page: the line had
-   half a screen of dead scroll after it landed. */
 .cta-pin.ab-hero {
     height: 190vh;
     height: 190svh;
@@ -4261,40 +3162,18 @@ html.liquid-hero-reduced .cta-shark { display: none; }
 html.liquid-hero-reduced .cta-pin { height: auto; }
 html.liquid-hero-reduced .cta-stage { position: relative; }
 
-/* The About opener has a second phase after "That's the promise.": the
-   promise fades, the box grows to full bleed and the liquid gives way to
-   solid blue, then the skills play on it (js/cta-grow.js writes
-   --solid, 0 to 1). */
 .cta-pin.ab-hero--skills {
     height: 280vh;
     height: 280svh;
 }
 
-/* Pinned like the stage and drawn under it, but outside it: the stage is a
-   blending group of its own, so only a sibling can blend with the topo lines
-   fixed behind the page. screen keeps the blue as it is on the dark ground
-   and lets the lines lighten it. js/cta-grow.js writes --ix/--it/--ib (the
-   same inset as the liquid frame) and --solid (0 to 1). */
 .cta-blue {
     --it: 0;
     --ix: 0;
     --ib: 0;
     position: sticky;
     top: 0;
-    /* On the About page this one layer carries the blue from the opener's
-       stage all the way down to the foot of About Me (.ab-blue), so it has
-       to sit under the page's own text: -2 is below in-flow content and
-       still above the fixed topo lines at -3, which is what lets it screen
-       with them. A positioned layer at z-index auto would paint over the
-       paragraphs it is meant to be the ground for. */
     z-index: -2;
-    /* the large viewport, not the small one: on a phone with the address
-       bar retracted the screen is taller than 100svh, and a box that tall
-       left a black band along the bottom once the blue went full bleed.
-       The overshoot hangs below the fold while the bar is showing, where
-       it cannot be seen, and js/cta-grow.js takes it back off the bottom
-       of the clip so the growing square still lines up with the liquid
-       one. Both are 100vh on a desktop, so nothing changes there. */
     height: 100vh;
     height: 100lvh;
     margin-bottom: -100vh;
@@ -4326,32 +3205,26 @@ html.liquid-hero-reduced .cta-blue { display: none; }
     align-self: stretch;
     justify-self: stretch;
     display: grid;
-    grid-template-columns: 1fr 1fr;   /* the middle of the stage is the line... */
+    grid-template-columns: 1fr 1fr;
     align-items: center;
-    opacity: 0;              /* js/cta-grow.js brings it in */
+    opacity: 0;
     pointer-events: none;
 }
 
-/* ...the skills start from it, text aligned left */
 .ab-v2 .ab-hero__skills-list { grid-column: 2; justify-self: start; text-align: left; }
 .ab-v2 .ab-hero__skills .abm-skills__list li { margin-inline: 0; }
 
-/* the homepage montage, now in flow on the left of the stage rather than
-   fixed behind the page */
 .montage.montage--skills {
     position: absolute;
     top: 50%;
-    /* right-aligned in the left half: its right edge sits a clear gutter
-       short of the centre line the skills start from */
-    left: auto;              /* the homepage rule's left: 50% would win over right */
+    left: auto;
     right: calc(50% + clamp(2rem, 7vw, 7rem));
     translate: 0 -50%;
     z-index: auto;
     width: min(30vw, 50svh);
-    opacity: 1;              /* the layer around it does the fading */
+    opacity: 1;
 }
 
-/* phones: no room beside the list, so the square sits above it */
 @media (max-width: 760px) {
     .ab-hero__skills {
         grid-template-columns: 1fr;
@@ -4377,20 +3250,11 @@ html.liquid-hero-reduced .cta-blue { display: none; }
 html.liquid-hero-reduced .cta-pin.ab-hero--skills { height: auto; }
 html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding-block: var(--space-4xl); }
 
-/* Projects page: pull the CTA pin up by the empty stage above its
-   starting square, so the square opens just under the last card.
-   The square starts at 45vmin (START_SQUARE in js/cta-grow.js),
-   centred in a 100svh stage, so the empty band above it is
-   (100svh - 45vmin) / 2. Motion only: with reduced motion the box
-   is full size from the start and would sit on top of the cards. */
 @media (prefers-reduced-motion: no-preference) {
     html:not(.liquid-hero-reduced) .page-projects .cta-pin {
         margin-top: calc((45vmin - 100svh) / 2);
     }
 
-    /* The see-through stage now overlaps the bottom of the last card;
-       let clicks pass through to it. The link keeps its own, for the
-       click and the hover that sets the gradient going. */
     html:not(.liquid-hero-reduced) .page-projects .cta-stage {
         pointer-events: none;
     }
@@ -4400,26 +3264,11 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     }
 }
 
-/* ======================================================================
-   css/about-v2.css
-   ====================================================================== */
-/* ============================================
-   ABOUT v2 - laid out after
-   mondaynights.co/about. Scoped to body.ab-v2.
-
-   A quiet four-column grid, small type and a lot
-   of air: label | content | label | content.
-   The opening liquid box stays as it is.
-   ============================================ */
-
 .ab-v2 {
-    --abm-gap: clamp(1rem, 2.2vw, 2.25rem);       /* between columns */
-    --abm-space: clamp(5rem, 10vw, 10rem);        /* between sections */
+    --abm-gap: clamp(1rem, 2.2vw, 2.25rem);
+    --abm-space: clamp(5rem, 10vw, 10rem);
 }
 
-/* ── opening statement ─────────────────────────
-   One display line above the liquid box, set like the other page
-   titles. The top padding clears the fixed navbar. */
 .ab-v2 .abm-opener {
     padding: calc(var(--space-4xl) + var(--space-lg)) var(--page-inset) clamp(3rem, 7vw, 6rem);
 }
@@ -4436,7 +3285,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     color: var(--page-ink);
 }
 
-/* ── the shared grid ───────────────────────── */
 .ab-v2 .abm-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4451,28 +3299,22 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     padding-block: var(--abm-space) 0;
 }
 
-/* Small section labels, the reference's quiet headings */
 .ab-v2 .abm-label {
     margin: 0;
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-weight: 400;
     font-size: var(--fs-4);
     line-height: 1.15;
     letter-spacing: -0.01em;
-    text-transform: none;              /* beat the global h1-h4 rule */
+    text-transform: none;
     color: var(--page-ink);
 }
 
-/* ── Skills band ───────────────────────────── */
-/* A full-bleed indigo band, so the skills read as their own block
-   rather than more text on the black page. The page ink (cream) sits
-   on indigo at about 11:1, so it stays easily readable. */
 .ab-v2 .abm-band {
-    background-color: var(--color-blue);   /* indigo #2E2B8A */
+    background-color: var(--color-blue);
     margin-top: var(--abm-space);
     padding-block: var(--abm-space);
 }
-/* (the skills now live on the opener's stage, see .ab-hero__skills) */
 
 .ab-v2 .abm-list {
     list-style: none;
@@ -4482,10 +3324,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     line-height: 1.5;
 }
 
-/* Skills: label centred, the skills stacked under it. Each slides in
-   from the left in turn once the list scrolls into view (about.html arms
-   it with .is-armed, then .is-in). Without JS or with reduced motion the
-   classes never land, so the list just shows. */
 .ab-v2 .abm-skills {
     padding-inline: var(--page-inset);
     text-align: center;
@@ -4493,7 +3331,7 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
 
 .ab-v2 .abm-skills__list {
     margin: var(--space-lg) auto 0;
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-size: var(--fs-2);
     font-style: italic;
     line-height: 1.2;
@@ -4504,7 +3342,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
 
 .ab-v2 .abm-skills__list li { padding-block: 0.1em; }
 
-/* [1] [2] ... numbering before each skill */
 .ab-v2 .abm-skills__list li::before {
     counter-increment: skill;
     content: "[" counter(skill) "]";
@@ -4515,26 +3352,21 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     color: var(--color-orange);
 }
 
-/* an orange bar sweeps across each skill, then wipes off to the right,
-   uncovering the text behind it */
 .ab-v2 .abm-skills__list li {
     position: relative;
-    width: fit-content;      /* shrink to the word, so the bar is as long as it */
+    width: fit-content;
     margin-inline: auto;
 }
 
-/* the bar covers exactly the word (number included) */
 .ab-v2 .abm-skills__list li::after {
     content: "";
     position: absolute;
-    inset: 0.12em -0.3em;    /* italic glyphs overhang the box, so pad past it */
+    inset: 0.12em -0.3em;
     background: var(--color-orange);
     clip-path: inset(0 100% 0 0);
     pointer-events: none;
 }
 
-/* hide the text with colour, not opacity: the bar is a child of the li,
-   so fading the li would hide the bar too */
 .ab-v2 .abm-skills__list.is-armed li,
 .ab-v2 .abm-skills__list.is-armed li::before { color: transparent; }
 
@@ -4553,7 +3385,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     animation-delay: calc(var(--i, 0) * 0.2s);
 }
 
-/* the text only appears once the bar fully covers it, at 50% */
 @keyframes skill-text {
     0%   { color: transparent; }
     50%  { color: var(--page-ink); }
@@ -4566,15 +3397,12 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     100% { color: var(--color-orange); }
 }
 
-/* grows from the left edge to the right, then its left edge closes in
-   to the right until nothing is left; each leg eases in and out */
 @keyframes skill-bar {
     0%   { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
     50%  { clip-path: inset(0 0 0 0);    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
     100% { clip-path: inset(0 0 0 100%); }
 }
 
-/* (old multi-column bullet list, no longer used on the page) */
 .ab-v2 .abm-list--bullets {
     grid-column: 2 / -1;
     list-style: disc;
@@ -4604,35 +3432,19 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     text-decoration-color: currentColor;
 }
 
-/* ══ STICKERS ══════════════════════════════════
-   Cut-outs hung round the edge of a photo, each scrolling slower than
-   the page and turning a little (js/site.js, initPhotoStickers,
-   which also places them). The layer is the photo's own box, so the slots
-   are shares of it and the whole arrangement scales with the picture. */
 .sticker-layer {
     position: absolute;
     inset: 0;
-    /* Over everything on the page, under the navbar (1000) and the page
-       loader. This only reaches that high because no box between here and
-       the page is a stacking context of its own - see .abm-person. */
     z-index: 900;
-    pointer-events: none;   /* nothing here is in the way of a click */
+    pointer-events: none;
 }
 
-/* Wide screens: the empty lanes either side of the text column. The
-   centre of a lane is (screen + column) / 4 from the middle of the page,
-   and a sticker is 75% of the lane, so even turned it never reaches the
-   words or the photo. */
 .sticker {
     --lane: calc((100vw - var(--about-column)) / 2);
     position: absolute;
     left: calc(50% + var(--side) * (100vw + var(--about-column)) / 4);
     top: var(--y);
     width: min(18rem, var(--lane) * 0.75);
-    /* One property, in order: centre it on its slot, carry it along by the
-       drift the script writes (--dy), then turn it about its own middle.
-       Doing the rest pose with rotate/translate instead would leave the
-       drift running along the sticker's own tilted axis. */
     transform:
         translate(-50%, -50%)
         translate3d(0, var(--dy, 0px), 0)
@@ -4640,19 +3452,12 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     will-change: transform;
 }
 
-/* No shadow added here: each sticker draws its own ground - the durian
-   stands on an ellipse, the shark in a puddle - and a drop-shadow would
-   trace round those shapes as well. */
 .sticker img {
     display: block;
     width: 100%;
     height: auto;
 }
 
-/* No room for lanes: small, hung round the photo, and still - drifting
-   would carry them down over the words. The photo gives up some width so
-   they have somewhere to hang. Under 1360px the lanes beside the 64rem
-   column are too thin to hold them. */
 @media (max-width: 1359px) {
     .sticker {
         left: var(--nx);
@@ -4662,23 +3467,11 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     }
 }
 
-/* ── the blue run ──────────────────────────────
-   How far the opener's blue reaches: .cta-blue is sticky inside this, so
-   it stays the full screen from the stage down to the end of About Me and
-   lets go here, leaving the Instagram feed on black. There is no second
-   blue to match - it is the same layer, same colour, same screen blend
-   over the topo lines the whole way.
-
-   No z-index here on purpose: that would make this a stacking context,
-   seal the topo lines out of the blue's backdrop and leave it flat. */
 .ab-v2 .ab-blue {
     position: relative;
-    /* the sections only pad at the top, so the blue would otherwise close
-       flush with the last line of the bio */
     padding-bottom: var(--abm-space);
 }
 
-/* ── centred statement ─────────────────────── */
 .ab-v2 .abm-statement {
     padding: var(--abm-space) var(--page-inset) 0;
     text-align: center;
@@ -4696,11 +3489,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     text-wrap: balance;
 }
 
-/* The mission line gets the skills' orange bar: it sweeps across, then
-   wipes off to the right, uncovering the words behind it. Same keyframes
-   (skill-bar / skill-text), a little slower - there is more to cross.
-   Armed by a script in about.html; unarmed, the bar sits clipped to
-   nothing and the line is simply there. */
 .ab-v2 .abm-statement p {
     position: relative;
 }
@@ -4708,18 +3496,12 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
 .ab-v2 .abm-statement p::after {
     content: "";
     position: absolute;
-    /* As chunky as the skills bars, which get their air from a 1.5
-       line-height. This line is set at 1.05, so there is no leading to
-       borrow and the glyphs overhang the box - the bar has to reach out
-       past it on every side to cover them with the same slab of orange. */
     inset: -0.22em -0.4em;
     background: var(--color-orange);
     clip-path: inset(0 100% 0 0);
     pointer-events: none;
 }
 
-/* hidden with colour, not opacity: the bar is the p's own ::after, so
-   fading the p would take the bar with it */
 .ab-v2 .abm-statement.is-armed p { color: transparent; }
 
 .ab-v2 .abm-statement.is-in p {
@@ -4730,14 +3512,10 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     animation: skill-bar 1.1s forwards;
 }
 
-/* ── wide label left, its content on the right ── */
 .ab-v2 .abm-label--wide {
     grid-column: 1 / 3;
 }
 
-/* plain stack of paragraphs. Left half of the row: no label sits beside
-   them any more, and the full four columns would run the lines too long
-   to read comfortably. */
 .ab-v2 .abm-paras {
     grid-column: 1 / -1;
     justify-self: center;
@@ -4755,9 +3533,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     line-height: 1.5;
 }
 
-/* Each one slides up into place and fades in, a tenth of a second behind
-   the one above it (--i, set by the script in about.html). Change the
-   translate to -1.5rem 0 to have them come in from the side instead. */
 .ab-v2 .abm-paras.is-armed p {
     opacity: 0;
     translate: 0 1.75rem;
@@ -4770,7 +3545,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
                 translate 0.9s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 0.12s);
 }
 
-/* ── Get to Know Me: photo card | bio ──────── */
 .ab-v2 .abm-me .abm-label--wide { grid-row: 1; }
 
 .ab-v2 .abm-person {
@@ -4800,7 +3574,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     font-size: var(--fs-5);
 }
 
-/* the role in a rounded outline, like the reference */
 .ab-v2 .abm-pill {
     display: inline-block;
     padding: 0.35em 0.9em;
@@ -4818,15 +3591,10 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     gap: 1em;
 }
 
-/* ── Explore more work ── */
 .ab-v2 .abm-more {
     padding-bottom: var(--abm-space);
 }
 
-/* The cards, title and column count come from the shared .abm-more /
-   .abm-cards rules (same as the case studies), so both pages match. */
-
-/* ── narrower screens ──────────────────────── */
 @media (max-width: 1000px) {
     .ab-v2 .abm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ab-v2 .abm-label--wide,
@@ -4840,28 +3608,11 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
 @media (max-width: 560px) {
     .ab-v2 .abm-grid { grid-template-columns: 1fr; }
     .ab-v2 .abm-person { max-width: 22rem; }
-    /* one column: 2 / -1 would invent a second, implicit one */
     .ab-v2 .abm-list--bullets { grid-column: 1 / -1; }
 }
 
-/* ── Get to Know Me: two parts, on one pin ───
-   ROUGH DRAFT.
-
-   Part one is the picture on its own in the middle of the screen, the
-   heading lying across it, the stickers drifting round it. Part two, a
-   little further down the same pin, slides the picture over to the left,
-   brings the bio in beside it in two columns, and collects the stickers
-   down the picture's left edge, clear of the words.
-
-   The script in about.html writes two numbers on the section, both 0 to
-   1: --am-in (part one arriving) and --p2 (how far through the swap).
-   Under 1000px, and with motion off, there is no pin and no swap - the
-   picture sits above the bio and everything shows at once. */
 .ab-v2 .abm-me {
     position: relative;
-    /* The hold: part one, the swap, then a rest on the finished layout.
-       Tall on purpose - the swap wants room to happen in, and at 240 it
-       went past too fast to read. */
     height: 300vh;
     height: 300svh;
     padding-block: 0;
@@ -4874,8 +3625,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     height: 100svh;
     display: grid;
     place-items: center;
-    /* no clipping here: the stickers hang outside the picture, and the
-       page already stops any sideways scroll */
 }
 
 .ab-v2 .abm-me__inner {
@@ -4887,9 +3636,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     align-items: center;
 }
 
-/* Part one holds the picture out in the middle of the screen; part two
-   walks it back into its own column on the left. One translate does it,
-   so the grid below is simply the finished layout. */
 .ab-v2 .abm-me__shot {
     position: relative;
     grid-column: 1;
@@ -4900,40 +3646,25 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
 }
 
 .ab-v2 .abm-me .abm-person {
-    /* max-width: none beats the old 22rem cap further up, which left the
-       picture sitting against the left of its box on a wide phone; auto
-       margins keep it centred whatever width it ends up. */
     width: 100%;
     max-width: none;
     margin-block: 0;
     margin-inline: auto;
 }
 
-/* the picture's own box, which the stickers hang off (the figure is a
-   caption taller, and the slots would be thrown off by it) */
 .ab-v2 .abm-person__frame {
     position: relative;
 }
 
-/* the square the picture is seen through: it holds its shape while the
-   picture stretches inside it */
 .ab-v2 .abm-person__crop {
     overflow: hidden;
 }
 
-/* Square, the same shape as the homepage montage. The photo is a 2:3
-   portrait, so a square takes a third of it: anchored near the top, which
-   keeps his head in frame - centred, it crops from the eyebrows down.
-
-   (It used to smear as it travelled, scaled by a --stretch the script
-   wrote. Taken out: it sits still now.) */
 .ab-v2 .abm-me .abm-person img {
     aspect-ratio: 1 / 1;
     object-position: 50% 4%;
 }
 
-/* the heading lies across the picture in part one, and goes as the swap
-   starts - white through difference, so it inverts whatever it crosses */
 .ab-v2 .abm-me .abm-label--wide {
     position: absolute;
     left: 50%;
@@ -4953,7 +3684,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
     scale: calc(1 - var(--p2, 0) * 0.06);
 }
 
-/* part two: the bio arrives beside the picture, in two columns */
 .ab-v2 .abm-me .abm-bio {
     grid-column: 2;
     display: block;
@@ -4967,13 +3697,11 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
 }
 
 .ab-v2 .abm-me .abm-bio p {
-    break-inside: avoid;       /* keep each paragraph in one column */
+    break-inside: avoid;
     margin-bottom: 1em;
     font-size: var(--fs-6);
 }
 
-/* No pin on a narrow screen, and none with motion off: the picture sits
-   above the bio, one column, everything showing. */
 @media (max-width: 1000px) {
     .ab-v2 .abm-me { height: auto; padding-block: var(--abm-space) 0; }
     .ab-v2 .abm-me__stage { position: static; height: auto; }
@@ -4992,7 +3720,6 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
         margin-top: var(--space-xl);
         text-align: center;
     }
-    /* back up to body size: two columns were what made it small */
     .ab-v2 .abm-me .abm-bio p { font-size: var(--fs-5); }
 }
 
@@ -5008,10 +3735,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me__stage { position: static; height: auto;
 html.liquid-hero-reduced .ab-v2 .abm-me__shot { translate: none; opacity: 1; }
 html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; }
 
-/* ── Instagram feed (Behold) ────────────────
-   The widget draws its own grid; these only place it on the page and
-   set its width. Colours, columns and gaps are set in the Behold
-   dashboard, not here. */
 .ab-v2 .abm-insta {
     padding-bottom: var(--abm-space);
     text-align: center;
@@ -5020,10 +3743,10 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
 .ab-v2 .abm-insta__title {
     margin: 0 0 var(--space-2xl);
     text-align: center;
-    font-family: var(--font-marker);   /* Plantin, same as Explore more work */
+    font-family: var(--font-marker);
     font-weight: 400;
     font-size: var(--fs-3);
-    text-transform: none;              /* beat the global h1-h4 rule */
+    text-transform: none;
 }
 
 .ab-v2 .abm-insta__embed {
@@ -5037,11 +3760,10 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     margin-inline: auto;
 }
 
-/* the handle under the feed */
 .ab-v2 .abm-insta__link {
     display: inline-block;
     margin-top: var(--space-lg);
-    font-family: var(--font-marker);   /* Plantin */
+    font-family: var(--font-marker);
     font-style: italic;
     font-size: var(--fs-4);
     color: var(--color-orange);
@@ -5054,38 +3776,12 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     opacity: 0.75;
 }
 
-/* ======================================================================
-   css/projects-v2.css
-   ====================================================================== */
-/* ============================================
-   PROJECTS v2 - brings the Projects page
-   closer to the homepage, with light motion only.
-   Everything is scoped to body.pj-v2.
-
-   A. Opener: the statement spans the screen and
-      gets most of the first screen to itself.
-   B. Grid: full width, two columns with one even
-      spacing value (--pj-gap); the right column
-      sits half a card lower.
-   C. Titles bigger, in an even stack under the
-      image (no overlap), labels orange.
-   D. One quiet fade-and-rise as each card enters
-      (js/projects-v2.js). Nothing else moves.
-   ============================================ */
-
-/* ── Page width ────────────────────────────── */
-/* Full width, like the rest of the site: the statement and the grid run
-   edge to edge inside the usual --page-inset gutter. */
-
-/* ── A. Opener ─────────────────────────────── */
 .pj-v2 .page-header {
-    /* most of the first screen, the statement sitting a little above the
-       middle, so the first row of work peeks in at the bottom */
     min-height: 78vh;
     min-height: 78svh;
     display: flex;
     align-items: center;
-    padding-top: 110px;   /* clear of the nav */
+    padding-top: 110px;
     padding-bottom: 0;
 }
 
@@ -5094,8 +3790,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
 .pj-v2 .pj-statement {
     max-width: none;
     margin: 0;
-    /* js/projects-v2.js sizes it so the line spans the screen; this is the
-       size before it measures, and the size on phones, where it wraps */
     font-size: var(--fs-1);
     line-height: 0.95;
     letter-spacing: -0.035em;
@@ -5105,52 +3799,35 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     .pj-v2 .pj-statement { white-space: nowrap; }
 }
 
-/* ── B. Even grid ──────────────────────────── */
-/* One spacing value for the whole grid: the gap between the two columns
-   and the gap from one row's labels to the next row's images are the
-   same --pj-gap, so the spacing reads consistent in both directions. */
 .pj-v2 {
-    --pj-gap: clamp(1.5rem, 3.5vw, 3.5rem);       /* between the two columns */
-    --pj-row-gap: clamp(4rem, 8vw, 9rem);         /* between projects, top to bottom */
+    --pj-gap: clamp(1.5rem, 3.5vw, 3.5rem);
+    --pj-row-gap: clamp(4rem, 8vw, 9rem);
 }
 
 .pj-v2 .work-scatter--squish {
-    --col-gap: var(--pj-gap);   /* the rows read this for their column gap */
+    --col-gap: var(--pj-gap);
     row-gap: var(--pj-row-gap);
 }
 
 .pj-v2 .work-scatter--squish .work-row {
-    row-gap: var(--pj-row-gap); /* used when a row stacks on phones */
+    row-gap: var(--pj-row-gap);
 }
 
-/* Every card the same height, so the vertical gap never varies: the
-   description always takes exactly two lines (shorter ones keep the
-   space, longer ones end in an ellipsis). */
 .pj-v2 .work-card__desc {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     overflow: hidden;
-    min-height: calc(2em * 1.35);   /* two lines at its 1.35 line height */
+    min-height: calc(2em * 1.35);
 }
 
 @media (min-width: 761px) {
-    /* a set shape, so every image is the same size at any width.
-       3:2 landscape (was 5:4, which read too tall) */
     .pj-v2 .work-scatter--squish .work-card__frame {
         height: auto;
         aspect-ratio: 3 / 2;
     }
 
-    /* The right column sits half a card lower. `translate` is a share of
-       the card's own height, and it moves the whole column without
-       touching the gaps, so the spacing inside each column stays even.
-       It also leaves `transform` free for the reveal. */
-
-    /* room under the grid for the last right card's overhang: half a
-       card = half of (a column's width x 2/3 for the 3:2 image) plus
-       roughly half the title/description/labels under it */
     .pj-v2 .work-scatter--squish {
         padding-bottom: calc(
             (100vw - var(--page-inset) * 2 - var(--pj-gap)) / 2 / 3 + 5rem
@@ -5158,26 +3835,18 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     }
 }
 
-/* ── C. Titles + labels ────────────────────── */
-/* Title, description and labels sit in an even stack under the image -
-   nothing overlaps it, so every card lines up the same way. */
 .pj-v2 .work-card__meta {
     margin-top: var(--space-md);
     padding-top: 0;
     gap: 0.6rem;
 }
 
-/* One shared size for every title: fitTitles() in js/sanity-cards.js
-   sets --title-size so the longest name fits its card on one line; it is
-   capped at --fs-3 (~28-44px) so short names do not balloon. */
 .pj-v2 .work-card__title {
     font-size: min(var(--title-size, var(--fs-3)), var(--fs-3));
     white-space: nowrap;
     color: var(--page-ink);
     line-height: 0.92;
     letter-spacing: -0.03em;
-    /* trimmed to cap height so the gap to the image above is exactly the
-       meta's margin, not that plus the font's built-in leading */
     text-box: trim-both cap alphabetic;
 }
 
@@ -5186,34 +3855,11 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     border-color: var(--color-orange);
 }
 
-/* ── D. Orange swipe reveal ────────────────── */
-/* The cards now use the site's orange swipe (see "Orange swipe reveal"
-   in css/styles.css, armed by data-reveal on the grid in projects.html)
-   instead of the quiet fade-and-rise this page used to have. Quicker
-   here than elsewhere: this page is a long column of cards, and a slow
-   swipe on each one adds up. */
 .pj-v2 {
     --card-reveal-time: 0.28s;
 }
 
-/* ======================================================================
-   css/work-deck.css
-   ====================================================================== */
-/* ============================================================
-   WORK DECK - the homepage portfolio, after toogallus.com: a column of
-   large video cards, almost the full width, a small gap between them, and
-   the site's own category pills pinned to each card's bottom left while
-   the card scrolls past (the navbar owns the top). No titles. Built by js/site.js (initWorkDeck):
-
-       <a class="work-deck__slide" href="/work/<slug>" aria-label="Title">
-         <video class="work-deck__media">
-         <span class="work-deck__bar"><span>..</span>
-           <span class="work-deck__view">View</span></span>
-       </a>
-   ============================================================ */
-
 .work-deck {
-    /* above the hero's logo and the divider phrase */
     position: relative;
     z-index: 3;
     display: flex;
@@ -5230,7 +3876,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     align-items: flex-start;
     height: 94vh;
     height: 94svh;
-    /* clip, not hidden: hidden would stop the bar from sticking */
     overflow: clip;
     background-color: var(--color-gray-placeholder);
 }
@@ -5252,38 +3897,35 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     position: sticky;
     bottom: var(--space-md);
     z-index: 1;
-    /* the bar spans the card: pills on the left, View pushed to the right */
     align-self: stretch;
     display: flex;
     flex-wrap: wrap;
-    /* stretch keeps View the same height as the pills beside it */
     align-items: stretch;
     gap: 0.5rem;
     margin: var(--space-md);
 }
 
-/* the site's pill, outline only. The bar is blended as a whole: it is
-   sticky, so a blend on the pills inside it would have nothing to mix with */
 .work-deck__bar {
     mix-blend-mode: difference;
 }
 
+/* the category tags and View are sized the same way, so wrapped rows
+   line up: no text-box trim here, just a shared minimum height */
 .work-deck .tag {
+    display: inline-flex;
+    align-items: center;
+    text-box: normal;
+    line-height: 1;
+    padding-block: 0;
+    min-height: calc(1cap + 1.1em + 2px);
     color: #fff;
     border-color: #fff;
     background: none;
 }
 
 .work-deck .work-deck__view {
-    display: inline-flex;
-    align-items: center;
     gap: 0.5em;
     margin-left: auto;
-    /* trimming is for plain text; with the arrow beside it, flex centres */
-    text-box: normal;
-    line-height: 1;
-    padding-block: 0;
-    min-height: calc(1cap + 1.1em + 2px);
 }
 
 .work-deck__slide:hover .work-deck__view,
@@ -5292,7 +3934,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     color: #000;
 }
 
-/* each card widens to full as it scrolls in, where the browser can */
 @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
         @keyframes deckWiden {
@@ -5308,12 +3949,8 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     }
 }
 
-/* Projects page (.work-deck--titled): the same cards, no scroll animation.
-   Tags top right and the title bottom left, both fading in on hover, the
-   way the old projects grid showed its tags. Always shown on touch. */
 .work-deck--titled .work-deck__slide { animation: none; }
 
-/* the clip sits over the still and shows once it is playing (hover) */
 .work-deck__hover {
     opacity: 0;
     transition: opacity 0.3s ease;
@@ -5321,7 +3958,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
 
 .work-deck__slide.is-playing .work-deck__hover { opacity: 1; }
 
-/* three across (two on tablets, one on phones), portrait cards */
 .work-deck--titled {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5414,14 +4050,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     }
 }
 
-/* ======================================================================
-   css/projects-grid.css
-   Projects page grid after Studio9P's work page: an edge-to-edge,
-   three-up grid of tall cards (aspect .76) with a 16px gap. The cover is
-   taller than the card and drifts as you scroll (parallax); the title
-   sits on the picture in difference blend; on hover the picture blurs
-   and the hover image rises into the middle. Scoped to body.pj-v2.
-   ====================================================================== */
 .pj-v2 .page-header {
     min-height: 62svh;
     padding-top: 110px;
@@ -5458,7 +4086,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     cursor: pointer;
 }
 
-/* the picture is the tall box; the title sits right under it */
 .pj-v2 .work-card__frame {
     position: relative;
     height: auto;
@@ -5467,7 +4094,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     background: var(--color-gray-dark);
 }
 
-/* the cover: 115% tall, centred, so it has room to drift +/-5% */
 .pj-v2 .work-card__img:not(.work-card__img--hover) {
     inset: auto;
     top: -7.5%;
@@ -5482,7 +4108,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     transform: translate3d(0, var(--drift, 0%), 0);
 }
 
-/* the preview: starts low, small and blurred; rises on hover */
 .pj-v2 .work-card__img--hover {
     inset: auto;
     top: 50%;
@@ -5505,7 +4130,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     transition-duration: 0.6s;
 }
 
-/* frosted layer between cover and preview, only where a preview exists */
 .pj-v2 .work-card__frame:has(.work-card__img--hover)::before {
     content: '';
     position: absolute;
@@ -5521,9 +4145,7 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     opacity: 1;
 }
 
-/* the title sits tight under the picture, serif, normal capitalisation */
 .pj-v2 .work-card__meta {
-    /* static on purpose: the tags inside position against the CARD */
     display: block;
     margin: 0;
     padding: 0;
@@ -5579,7 +4201,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     backdrop-filter: blur(6px);
 }
 
-/* the title rises into place as the card scrolls in */
 .pj-v2.pj-grid-armed .work-card__title {
     transform: translateY(50px);
     transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
@@ -5603,11 +4224,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     .pj-v2.pj-grid-armed .work-card__title { transition: none; }
 }
 
-/* ======================================================================
-   Card titles and tags on the About and case study "more work" rows,
-   matching the Projects page: lowercase serif title bottom left in
-   difference blend, tags top right on hover.
-   ====================================================================== */
 .abm-cards .work-card { position: relative; }
 
 .abm-cards .work-card__meta {
@@ -5669,17 +4285,11 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     .abm-cards .work-card__tags { transition: none; }
 }
 
-/* the call to action follows the deck straight on */
 .page-home .portfolio-section {
     padding-bottom: 0;
 }
 
-
-/* ==========================================================================
-   About: one centred column. Page tokens only; nothing here animates.
-   ========================================================================== */
 .ab-v2 .about-simple {
-    /* the same copy column as the case studies (--cs-column) */
     --about-column: 64rem;
     display: flex;
     flex-direction: column;
@@ -5724,7 +4334,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     flex-direction: column;
     gap: 1em;
     width: min(100%, var(--about-column));
-    /* the column sits in the middle of the page; its lines start on the left */
     text-align: left;
 }
 
@@ -5753,12 +4362,10 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     object-position: 50% 4%;
 }
 
-/* the square crop is for the headshot, not the stickers hung on it */
 .ab-v2 .abm-person .sticker img {
     aspect-ratio: auto;
 }
 
-/* room round the photo for the stickers (see STICKERS) */
 @media (max-width: 900px) {
     .ab-v2 .about-simple__person .abm-person {
         width: min(70%, 22rem);
@@ -5783,9 +4390,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     letter-spacing: -.02em;
 }
 
-/* ======================================================================
-   Cookies
-   ====================================================================== */
 .consent {
     position: fixed;
     z-index: 2000;
@@ -5880,9 +4484,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     }
 }
 
-/* ======================================================================
-   Contact: sent screen
-   ====================================================================== */
 .sent {
     width: min(30rem, calc(100vw - 2rem));
     max-height: calc(100svh - 2rem);
@@ -5897,7 +4498,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     text-align: center;
 }
 
-/* it takes focus itself on open, so the button is not ringed */
 .sent:focus {
     outline: none;
 }
@@ -5916,7 +4516,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     animation: sentFade 0.5s ease-out both;
 }
 
-/* the liquid behind the durian and words */
 .sent__liquid {
     position: absolute;
     z-index: -1;

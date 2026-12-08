@@ -7,10 +7,6 @@
     <title>Contact</title>
     <meta name="description"
         content="Work with me - let's bring your brand vision to life. Get in touch for logo design, branding, and bespoke art projects.">
-    <!-- Link previews. Scrapers do not run JavaScript, so every value here
-         is static: whatever a page builds at runtime is invisible to them.
-         The image is a 1200x630 crop served by Sanity; swap the URL for a
-         purpose-made brand card when there is one. -->
     <link rel="canonical" href="https://doubledashcreative.com/contact">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Double Dash Creative">
@@ -26,7 +22,6 @@
     <meta name="twitter:description" content="Work with me - let's bring your brand vision to life. Get in touch for logo design, branding, and bespoke art projects.">
     <meta name="twitter:image" content="https://cdn.sanity.io/images/7z9npbl2/production/a82256590d39facff049bfbde2e82515e2888559-1920x1080.jpg?w=1200&amp;h=630&amp;fit=crop&amp;fm=jpg&amp;q=80">
 
-    <!-- Plantin (Adobe Fonts): the display serif, used as font-marker in styles.css -->
     <link rel="preload" href="https://use.typekit.net/bzi8cqp.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://use.typekit.net/bzi8cqp.css"></noscript>
     <link rel="stylesheet" href="css/site.min.css">
@@ -34,28 +29,23 @@
     <link rel="preload" href="assets/images/loader-liquid.jpg" as="image">
     <link rel="preload" href="assets/logotype%20footer.svg" as="image">
     <script>(function(h){h.classList.add("is-loading");try{if(!sessionStorage.getItem("dd-seen"))h.classList.add("is-first");if(sessionStorage.getItem("dd-nav")){sessionStorage.removeItem("dd-nav");h.classList.add("is-arriving")}}catch(e){}})(document.documentElement);</script>
-    <!-- Apply the saved motion setting before anything paints. -->
     <script>try{if(localStorage.getItem('liquid-hero:reduced')==='1')document.documentElement.classList.add('liquid-hero-reduced');}catch(e){}</script>
 </head>
 
 <body>
-    <!-- Loading screen: liquid wash, run by initPageLoader() -->
     <div class="page-loader" role="status" aria-label="Loading">
         <span class="page-loader__wave" aria-hidden="true"></span>
         <img class="page-loader__type" src="assets/logotype%20footer.svg" alt="" decoding="sync">
         <span class="page-loader__count" aria-hidden="true">0</span>
     </div>
 
-    <!-- Topographic lines on the black ground. See js/topo-bg.js -->
     <canvas class="topo-bg" data-topo-bg aria-hidden="true"></canvas>
 
-    <!-- Navigation -->
     <nav class="navbar">
         <div class="container">
             <a href="index.html" class="logo">
                 <img src="assets/logotype.svg" alt="Double Dash Creative" class="logo-mark">
             </a>
-
 
             <ul class="nav-links">
                 <li><a href="projects.html" class="nav-link-cycle"><span data-text="Projects">Projects</span></a></li>
@@ -63,10 +53,6 @@
                 <li><a href="contact.html" class="nav-link-cycle"><span data-text="Contact">Contact</span></a></li>
             </ul>
             <div class="nav-actions">
-                <!-- The Reduce Motion button used to sit here. Taken out of
-                     every page's nav; everything it drove is still in place.
-                     docs/reduce-motion-button.md has the markup and how to
-                     put it back. -->
                 <button class="mobile-menu-toggle" aria-label="Toggle menu">
                     <span></span>
                     <span></span>
@@ -77,7 +63,6 @@
         </div>
     </nav>
 
-    <!-- Contact Section -->
     <section class="section contact-section">
         <div class="container">
             <div class="contact-layout">
@@ -107,15 +92,10 @@
 
                         <div class="form-group">
                             <label for="website">Website</label>
-                            <!-- type="text", not "url": type="url" demands a scheme, so a bare
-                                 domain like kilnandco.com fails validation and blocks the
-                                 whole submit. This value is read by a human in an email. -->
                             <input type="text" inputmode="url" id="website" name="website"
                                 placeholder="If you have one">
                         </div>
 
-                        <!-- One pick only. Named project_type so EmailJS
-                             receives it under the same key as before. -->
                         <div class="form-group">
                             <label for="project_type">What are you after?*</label>
                             <select id="project_type" name="project_type" required>
@@ -126,9 +106,6 @@
                             </select>
                         </div>
 
-                        <!-- PLACEHOLDER RANGES. Set these to your own numbers
-                             before this goes live: they decide who bothers
-                             writing to you and who talks themselves out of it. -->
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="budget">What budget do you have in mind?</label>
@@ -176,24 +153,12 @@
                                 placeholder="Your vision and mission, how the brand came about, what you are hoping for, and what you want it to look like."></textarea>
                         </div>
 
-                        <!-- Honeypot. People never see this, bots fill it in.
-                             Anything that arrives with it filled is dropped
-                             before EmailJS is ever called. Named url, not
-                             website: website is a real field now, and a trap
-                             sharing its name would bin genuine submissions. -->
                         <div class="hp-field" aria-hidden="true">
                             <label for="url">Url</label>
                             <input type="text" id="url" name="url"
                                 tabindex="-1" autocomplete="off">
                         </div>
 
-                        <!-- reCAPTCHA v2. EmailJS supports v2 only, and verifies it
-                             on their servers using the SECRET key you paste into the
-                             template's Settings tab.
-
-                             data-sitekey below is the PUBLIC key and belongs here.
-                             The secret key must never appear in this file - it is the
-                             whole reason the check cannot be faked. -->
                         <div class="form-captcha">
                             <div class="g-recaptcha"
                                  data-sitekey="6LcoIUIuAAAAALQs1TWqWy0IjagpbMZJzZFN3ypw"
@@ -210,7 +175,6 @@
         </div>
     </section>
 
-    <!-- Shown by the form handler once a message has gone -->
     <dialog class="sent" id="sent" aria-labelledby="sent-title" data-lenis-prevent data-liquid-watch tabindex="-1">
         <canvas class="sent__liquid" aria-hidden="true"></canvas>
         <img class="sent__durian" src="assets/stickers/durian.png" alt="" width="500" height="500">
@@ -221,10 +185,7 @@
         </form>
     </dialog>
 
-    <!-- Footer -->
-    <!-- Outro: CTA band + full-screen footer -->
     <div class="outro" data-outro>
-
 
       <footer class="site-footer">
 
@@ -242,7 +203,6 @@
           </p>
         </div>
 
-        <!-- the logotype, large, behind the two rows -->
         <div class="footer-art">
           <img src="assets/logotype%20footer.svg" alt="Double Dash Creative" loading="lazy" decoding="async">
           <img src="assets/logotype%20footer.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
@@ -281,19 +241,13 @@
     </div>
     <script src="js/site.min.js"></script>
 
-    <!-- reCAPTCHA is loaded by the cookie settings in js/site.js, once allowed -->
-
-    <!-- EmailJS SDK -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="text/javascript">
         (function(){
-            /* v4 wants an options object; the bare-string form is the v3
-               signature and is deprecated. */
             emailjs.init({ publicKey: "4u-BgAW5KBkjGDofp" });
         })();
     </script>
 
-    <!-- EmailJS Form Handler -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('contact-form').addEventListener('submit', function (event) {
@@ -302,9 +256,6 @@
                 const submitButton = this.querySelector('button[type="submit"]');
                 const originalButtonText = submitButton.textContent;
 
-                /* The honeypot. Report success rather than an error, so a bot
-                   never learns the field is what stopped it and comes back
-                   with it left blank. */
                 const trap = this.querySelector('[name="url"]');
                 if (trap && trap.value) {
                     submitButton.textContent = 'Sent!';
@@ -319,9 +270,6 @@
                     return;
                 }
 
-                /* An unsolved box leaves g-recaptcha-response empty. EmailJS
-                   would reject it anyway, but catching it here says why
-                   instead of showing a bare failure. */
                 const captcha = this.querySelector('[name="g-recaptcha-response"]');
                 if (captcha && !captcha.value) {
                     submitButton.textContent = 'Tick the box first';
@@ -331,19 +279,15 @@
                     return;
                 }
 
-                // Disable button and show loading state
                 submitButton.disabled = true;
                 submitButton.textContent = 'Sending...';
 
-                // Send the form data via EmailJS
                 emailjs.sendForm('service_dbldash', 'template_dbldash', this)
                     .then(function () {
-                        // Success: the durian screen
                         const sent = document.getElementById('sent');
                         if (window.lenis) window.lenis.stop();
                         sent.showModal();
-                        sent.focus();   // not the button, which would show a ring
-                        // the homepage's liquid gradient, built on first use
+                        sent.focus();
                         if (!sent.liquid && window.liquidHero) {
                             sent.liquid = window.liquidHero(sent.querySelector('canvas'), { parallax: 0 });
                         } else if (sent.liquid) {
@@ -354,19 +298,16 @@
                             if (window.lenis) window.lenis.start();
                         }, { once: true });
 
-                        // Reset form
                         document.getElementById('contact-form').reset();
                         if (window.grecaptcha) grecaptcha.reset();
 
                         submitButton.disabled = false;
                         submitButton.textContent = originalButtonText;
                     }, function (error) {
-                        // Error message
                         submitButton.textContent = 'Failed. Try again.';
                         if (window.grecaptcha) grecaptcha.reset();
                         submitButton.style.backgroundColor = '#f44336';
 
-                        // Reset button after 3 seconds
                         setTimeout(function () {
                             submitButton.disabled = false;
                             submitButton.textContent = originalButtonText;

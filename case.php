@@ -1,15 +1,4 @@
 <?php
-/* ============================================
-   /work/<slug>
-
-   .htaccess routes every /work/<slug> here. This takes case-study.html,
-   swaps its head for that project's own title, description and share
-   card, and sends it. The body still fills itself from Sanity in the
-   browser via js/projects.js, so editing a project in the Studio is live
-   immediately, and so is ADDING one: a new slug simply starts working.
-
-   Nothing to generate, nothing to upload.
-   ============================================ */
 
 require __DIR__ . '/lib/sanity.php';
 
@@ -22,9 +11,6 @@ function send_404()
     exit($page === false ? 'Not found.' : $page);
 }
 
-/* The slug arrives from the url and ends up inside an array lookup and
-   the page's html, so it is validated against a whitelist rather than
-   escaped afterwards. Anything with a dot or a slash never gets this far. */
 $slug = isset($_GET['slug']) ? strtolower($_GET['slug']) : '';
 if (!preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/', $slug)) {
     send_404();
@@ -33,11 +19,6 @@ if (!preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/', $slug)) {
 $projects = sanity_projects();
 $project  = ($projects !== null && isset($projects[$slug])) ? $projects[$slug] : null;
 
-/* A missing project is a 404, but only when the list can be trusted.
-   If Sanity is unreachable AND there is no cache, sanity_projects()
-   returns null, and we cannot tell a bad slug from a bad day. Serving
-   the page with generic tags lets js/projects.js have its own go at
-   loading the content, which beats a 404 on a page that does exist. */
 if ($project === null && $projects !== null) {
     send_404();
 }
@@ -49,9 +30,6 @@ if ($template === false) {
 }
 
 echo render_case($template, $slug, $project);
-
-
-/* ---------------------------------------------------------------- */
 
 function render_case($html, $slug, $p)
 {
@@ -79,9 +57,6 @@ function render_case($html, $slug, $p)
     }
     $img = sanity_card_url($ref);
 
-    /* The page is served at /work/<slug>, one level down from the
-       template's own location, so every relative path in it would
-       resolve against /work/ and 404. Root-relative survives the move. */
     $html = preg_replace(
         '~\b(href|src)="(css/|js/|assets/|index\.html|projects\.html|about\.html|contact\.html)~',
         '$1="/$2',
@@ -120,9 +95,6 @@ function render_case($html, $slug, $p)
     return $html;
 }
 
-/* preg_replace treats $1 and backslashes in its REPLACEMENT as syntax,
-   and page copy contains both. Both helpers below go through a callback
-   so the new value is inserted literally, whatever is in it. */
 function swap($html, $pattern, $replacement)
 {
     return preg_replace_callback(
