@@ -323,7 +323,7 @@ h4 {
 /* the navbar blends in difference on every page, so it stays white even on
    light pages: the blend turns it dark over white. Off while the menu is
    open, whose sheet has its own colours */
-html:not(.menu-open) .navbar {
+html:not(.menu-open):not(.menu-closing) .navbar {
     mix-blend-mode: difference;
 }
 
@@ -540,30 +540,62 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
         width: 100%;
         z-index: 1000;
         margin: 0;
-        background-color: rgba(0, 0, 0, 0.85);
-        -webkit-backdrop-filter: blur(6px);
-        backdrop-filter: blur(6px);
+        background-color: var(--color-orange);
+        overflow-y: auto;
         flex-direction: column;
         align-items: stretch;      /* items span the full width */
-        justify-content: center;
-        gap: var(--space-md);
-        padding: var(--space-4xl) var(--container-padding) var(--space-2xl);
-        opacity: 0;
+        justify-content: flex-start;
+        gap: 0;
+        padding: 5.5rem var(--space-md) var(--space-md);
+        /* the sheet is a circle growing out of the burger button */
+        clip-path: circle(0 at calc(100% - 2.4rem) 2.5rem);
         visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.35s var(--transition-smooth),
-            visibility 0s linear 0.35s;
+        transition: clip-path 0.45s cubic-bezier(0.76, 0, 0.24, 1) 0.05s,
+            visibility 0s linear 0.5s;
     }
 
     .nav-links.active {
-        opacity: 1;
+        clip-path: circle(150% at calc(100% - 2.4rem) 2.5rem);
         visibility: visible;
         pointer-events: all;
-        transition: opacity 0.35s var(--transition-smooth);
+        transition: clip-path 0.65s cubic-bezier(0.76, 0, 0.24, 1);
     }
 
+    /* each line pops up with a little overshoot, one after another; on the
+       way out they all drop together, quickly */
     .nav-links li {
+        --step: 0;
         width: 100%;
+        opacity: 0;
+        translate: 0 2rem;
+        transition: opacity 0.15s ease, translate 0.2s ease;
+    }
+
+    .nav-links.active li {
+        opacity: 1;
+        translate: 0 0;
+        transition: opacity 0.3s ease calc(0.25s + var(--step) * 55ms),
+            translate 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) calc(0.25s + var(--step) * 55ms);
+    }
+
+    .nav-links li:nth-child(2) { --step: 1; }
+    .nav-links li:nth-child(3) { --step: 2; }
+    .nav-links li:nth-child(4) { --step: 3; }
+    .nav-links li:nth-child(5) { --step: 4; }
+    .nav-links li:nth-child(6) { --step: 5; }
+    .nav-links li:nth-child(n+7) { --step: 6; }
+
+    /* reduced motion, either setting: a short plain fade */
+    .liquid-hero-reduced .nav-links { clip-path: none; opacity: 0; transition: opacity 0.2s, visibility 0s linear 0.2s; }
+    .liquid-hero-reduced .nav-links.active { clip-path: none; opacity: 1; transition: opacity 0.2s; }
+    .liquid-hero-reduced .nav-links li { opacity: 1; translate: none; transition: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nav-links { clip-path: none; opacity: 0; transition: opacity 0.2s, visibility 0s linear 0.2s; }
+        .nav-links.active { clip-path: none; opacity: 1; transition: opacity 0.2s; }
+        .nav-links li,
+        .nav-links.active li { opacity: 1; translate: none; transition: none; }
     }
 
     .nav-links a,
@@ -571,11 +603,25 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
         display: block;
         width: 100%;
         text-align: left;
-        font-family: var(--font-marker);   /* Plantin */
+        /* the same small type as the phone footer */
+        font-family: var(--font-body);
         font-weight: 400;
         text-transform: none;
-        font-size: var(--fs-2);
+        font-size: 0.8rem;
+        line-height: 1.9;
+        letter-spacing: 0;
+        padding: 0;
     }
+
+    /* the page links lead: large Plantin, as in the phone footer */
+    .nav-links a.nav-link-cycle {
+        font-family: var(--font-marker);
+        font-size: var(--fs-2);
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+    }
+
+    .nav-links li { flex: none; }
 
     /* lock the page behind the open menu */
     .menu-open,
@@ -589,7 +635,9 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
    built by initSocial in main.js. Both take up the
    exact same vertical footprint.
    ============================================ */
-.nav-social {
+/* the pieces initBurgerSocial() adds are for the phone menu only */
+.nav-social,
+.nav-extra {
     display: none;
 }
 
@@ -598,36 +646,45 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 }
 
 @media (max-width: 640px) {
+    .nav-links .nav-extra { display: block; }
+
+    /* the text sits centred between the bar and the logotype: the auto
+       margins above the first line and above the logotype share the space */
+    .nav-links .nav-home { margin-top: auto; }
+
+    .nav-links .nav-extra,
+    .nav-links .nav-social {
+        font-size: 0.8rem;
+        line-height: 1.6;
+        color: var(--color-black);
+    }
+
+    .nav-links .nav-contact { margin-top: 1.5rem; }
+
     .nav-links .nav-social {
         display: flex;
-        gap: var(--space-md);
-        margin-top: var(--space-sm);
-        padding-top: var(--space-lg);
-        border-top: 1px solid rgba(250, 250, 255, 0.15);
+        flex-direction: column;
+        align-items: flex-start;
+        margin-top: 1.5rem;
+        line-height: 1.9;
     }
 
-    .nav-links .nav-social a {
-        /* .nav-links a makes every link a full-width block; the icons are
-           a row inside one item, so they take their own size back */
-        display: inline-flex;
-        align-items: center;
+    .nav-links .nav-social a { width: auto; }
+
+    .nav-links .nav-social a svg,
+    .nav-links .nav-social a[aria-label="Email"] { display: none; }
+
+    .nav-links .nav-art {
+        margin-top: auto;
+        padding: 1.5rem 0 0.5rem;
+    }
+
+    .nav-links .nav-contact a {
+        display: inline;
         width: auto;
-        flex: none;
-        padding: 0;
-        color: var(--color-cream);
-        transition: color 0.3s var(--transition-smooth),
-            transform 0.3s var(--transition-bounce);
     }
 
-    .nav-links .nav-social a:active {
-        color: var(--color-orange);
-        transform: scale(1.12);
-    }
-
-    .nav-links .nav-social a svg {
-        width: 30px;
-        height: 30px;
-    }
+    .nav-links .nav-contact a::after { display: none; }
 }
 
 /* ============================================
@@ -2062,62 +2119,75 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 }
 
 /* ── full-screen footer ───────────────────────────────────── */
+/* Two rows of small type pinned to the top and bottom, with the logotype
+   large between and behind them. */
 .site-footer {
     /* solid orange, painted by the footer itself. The page behind it
        stays black: it no longer fades to orange on the way down. */
     background-color: var(--color-orange);
-    /* was 100svh, when this held the thanks line, the wordmark and a
-       tall portrait illustration. It is a lockup and two short rows now,
-       so it sizes to its content with a floor rather than a screenful. */
-    min-height: 45svh;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    /* a full screen, and never so short that the logotype meets the links */
+    min-height: max(100svh, 720px, 45vw);
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: clamp(1rem, 2vw, 1.75rem);
+    justify-content: space-between;
+    gap: 2.5rem;
     padding: clamp(1.5rem, 3.5vw, 2.75rem) var(--outro-gutter) 1.5rem;
-    /* no top rule - the orange band is the divider */
+    font-size: var(--fs-5);
+    line-height: 1.5;
 }
 
-/* One row, split down the middle: the mark-and-wordmark lockup on the
-   left, the page links starting at the centre line. It soaks up the
-   leftover height, so the social row and copyright sit tight together
-   at the bottom. */
-.footer-top {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    /* The row sits at the bottom of the stretched area, so the spare
-       height falls above the lockup rather than between it and the rule
-       below. align-items keeps the lockup and the links level with each
-       other inside that row. */
-    align-content: end;
-    align-items: center;
-    gap: clamp(1.5rem, 4vw, 4rem);
+.footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
 }
 
-/* ── page links: left-aligned, starting at the centre ── */
+.footer-row--end { align-items: flex-end; }
+
+.footer-contact,
+.footer-end {
+    text-align: right;
+}
+
+.footer-contact a,
+.site-footer .footer-social a {
+    color: var(--outro-ink);
+    text-decoration: none;
+}
+
+.footer-contact a:hover,
+.footer-contact a:focus-visible,
+.site-footer .footer-social a:hover,
+.site-footer .footer-social a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+/* ── page links ── */
 .footer-nav {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.35rem;
 }
 
 .footer-nav a {
     font-family: var(--font-marker);   /* Plantin */
     font-weight: 400;
-    font-size: var(--fs-4);
-    line-height: 1.15;
+    font-size: var(--fs-2);
+    line-height: 1.05;
     letter-spacing: -0.01em;
     color: var(--outro-ink);
     text-decoration: none;
     width: fit-content;
 }
 
-/* An arrow slides in beside the word on hover, in place of the
-   underline this used to grow. It sits after the word and points back
-   at it, so it reads as a marker singling that link out, and it drifts
-   in from the right towards the word. It is in the markup from the
-   start, just invisible, so its width is always reserved and the line
+/* An arrow slides in beside the word on hover. It is in the markup from
+   the start, just invisible, so its width is always reserved and the line
    never jumps. */
 .footer-nav a::after {
     content: '\2190';   /* ← */
@@ -2135,99 +2205,68 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     transform: none;
 }
 
-/* ── the lockup: mark, then the wordmark beside it ── */
-.footer-lockup {
-    display: flex;
-    align-items: center;
-    gap: clamp(0.6rem, 1.5vw, 1.25rem);
+/* the logotype in its own indigo, behind the type: sharp at the top,
+   melting into blur at the bottom. Two copies, masked into each other.
+   The burger menu uses a clone of the same block. */
+.footer-art {
+    position: relative;
 }
 
-/* the unicorn mark, sitting to the left of the wordmark */
-.footer-mark {
-    display: block;
-    width: auto;
-    height: clamp(36px, 4.6vw, 68px);   /* was up to 96px */
-    flex: none;
-    /* the artwork ships cream; same trick the navbar tint uses to put it
-       on a light ground without a second copy of the file */
-    filter: brightness(0);
+.site-footer > .footer-art {
+    position: absolute;
+    z-index: -1;
+    left: 3%;
+    bottom: clamp(8.5rem, 9vw, 10rem);   /* clears the stacked links */
+    width: 94%;
 }
 
-/* "DOUBLE DASH CREATIVE", 2035.33 x 411.44. It used to span the whole
-   container; now it is a set width beside the mark. */
-.footer-wordmark {
+.footer-art img {
     display: block;
-    width: clamp(150px, 24vw, 380px);   /* was up to 540px */
+    width: 100%;
     height: auto;
-    object-fit: contain;
 }
 
-/* One short row: Portfolio | About | Contact | socials.
-   Stacks only on mobile. */
-/* just the socials now, pulled to the left edge */
-.footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    /* icons left, copyright right */
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
-
-    /* the rule dividing this row from the lockup, with room on both sides:
-       margin above it, padding below it */
-    margin-top: clamp(1rem, 2vw, 1.5rem);
-    border-top: 1px solid var(--outro-ink);
-    padding-top: clamp(1rem, 2.5vw, 1.75rem);
-    padding-bottom: clamp(0.25rem, 1vw, 0.75rem);
+.footer-art img:first-child {
+    -webkit-mask-image: linear-gradient(#000 45%, transparent 85%);
+    mask-image: linear-gradient(#000 45%, transparent 85%);
 }
 
-/* label + icons as one group, so they wrap together rather than the
-   label orphaning onto its own line */
-.footer-follow {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: clamp(0.75rem, 2vw, 1.25rem);
+.footer-art img:last-child {
+    --blur: max(3px, 0.7vw);
+    /* padded past the art so the blur is not cut off flat */
+    position: absolute;
+    top: calc(var(--blur) * -3);
+    left: calc(var(--blur) * -3);
+    box-sizing: border-box;
+    width: calc(100% + var(--blur) * 6);
+    max-width: none;
+    padding: calc(var(--blur) * 3);
+    filter: blur(var(--blur));
+    -webkit-mask-image: linear-gradient(transparent 40%, #000 80%);
+    mask-image: linear-gradient(transparent 40%, #000 80%);
 }
 
-/* (The "Follow for more:" label that used to sit before the icons is
-   gone; the icons speak for themselves.) */
-
-.footer-copyright {
-    font-size: var(--fs-6);
-    color: var(--outro-muted);
-}
-
-/* social icons: initSocial() clones this into the burger menu */
+/* names only here; initBurgerSocial() copies the icons into the menu */
 .site-footer .footer-social {
     display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: clamp(0.85rem, 2vw, 1.4rem);
+    flex-direction: column;
+    align-items: flex-end;
 }
 
-.site-footer .footer-social a {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    height: auto;
-    padding: 0;
-    background: none;
-    color: var(--outro-ink);
-    transition: color 0.3s var(--transition-smooth),
-        transform 0.3s var(--transition-bounce);
-}
+/* the address is already at the top right, so no Email entry down here */
+.site-footer .footer-social svg,
+.site-footer .footer-social a[aria-label="Email"] { display: none; }
 
-.site-footer .footer-social a:hover {
-    color: var(--outro-accent);
-    transform: scale(1.15);
-}
-
-.site-footer .footer-social a svg {
-    width: 28px;
-    height: 28px;
-    flex: none;
-    color: inherit;
+/* desktop: the copyright sits in the middle of the bottom line. Below
+   900px there is no room between the clocks and the social links. */
+@media (min-width: 900px) {
+    .site-footer .footer-copyright {
+        position: absolute;
+        left: 50%;
+        bottom: 1.5rem;
+        translate: -50% 0;
+        white-space: nowrap;
+    }
 }
 
 /* the navbar stays put over the outro; both rails clear out */
@@ -2238,63 +2277,70 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     .logo-mark { transition: none; }
 }
 
-/* Narrow: the lockup and the links stop fitting side by side, so the
-   lockup runs full width with the links as a wrapping row under it. */
-@media (max-width: 760px) {
-    .footer-top {
-        grid-template-columns: 1fr;
-        align-items: start;
-        gap: clamp(1.75rem, 6vw, 3rem);
+/* Phones: one left-hand column (large page links, then small contact, social,
+   copyright), then the logotype, then the clocks on a line along the
+   bottom. The wrappers are dissolved so `order` can arrange the pieces
+   without different markup. */
+@media (max-width: 700px) {
+    .site-footer {
+        min-height: 0;
+        justify-content: flex-start;
+        gap: 1.5rem;
+        font-size: 0.8rem;
+        line-height: 1.6;
     }
 
-    .footer-nav {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 0.5rem 1.5rem;
+    .footer-row,
+    .footer-end { display: contents; }
+
+    .footer-contact,
+    .footer-places { text-align: left; }
+
+    .footer-nav { order: 1; }
+    .footer-contact { order: 2; }
+
+    /* the page links keep the desktop's large Plantin, so they lead */
+    .footer-nav a {
+        font-size: var(--fs-2);
+        line-height: 1.15;
     }
 
-    .footer-lockup {
+    .footer-nav a::after { content: none; }
+
+    .site-footer .footer-social {
+        order: 3;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.9;
+    }
+
+    /* the copyright sits right under the social links */
+    .site-footer .footer-copyright {
+        order: 4;
+        align-self: flex-start;
+        margin: -1.5rem 0 0;
+        text-align: left;
+        font-size: inherit;
+    }
+
+    .site-footer > .footer-art {
+        order: 5;
+        position: relative;
+        left: 0;
+        bottom: 0;
         width: 100%;
+        margin-block: 1.5rem 0.5rem;
     }
 
-    .footer-wordmark {
-        width: auto;
-        flex: 1;
-        min-width: 0;
-    }
-}
-
-/* Phones: the lockup stands up - mark over wordmark, both centred - and
-   the page links go back to a stacked column under it, centred to match.
-   Same breakpoint as the burger menu. */
-@media (max-width: 640px) {
-    .footer-top {
-        justify-items: center;
-        text-align: center;
+    .footer-places {
+        order: 6;
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 0.4em;
     }
 
-    .footer-lockup {
-        flex-direction: column;
-        align-items: center;
-        gap: 0.7rem;
-    }
-
-    .footer-mark {
-        height: clamp(44px, 12vw, 64px);
-    }
-
-    /* the 760px rule above lets the wordmark flex to fill the row; in a
-       column it has to go back to a width of its own */
-    .footer-wordmark {
-        flex: none;
-        width: min(78vw, 320px);
-    }
-
-    .footer-nav {
-        flex-direction: column;
-        align-items: center;
-        gap: 0.55rem;
-    }
+    .footer-places br { display: none; }
+    .footer-places span:first-of-type { margin-right: 0.8em; }
 }
 
 /* ==================================================================
@@ -2426,7 +2472,9 @@ html.is-loading:not(.is-leaving) { background-color: #313187; }
 
 /* first entry of a visit (.is-first, set by the head script): the dark
    ground instead of indigo. Between pages keeps the indigo above. */
-.is-first .page-loader__wave { background-color: #0c0c0c; }
+/* the liquid starts empty and fills as the number climbs (initPageLoader) */
+.is-first .page-loader { background-color: #0c0c0c; }
+.is-first .page-loader__wave { background-color: #0c0c0c; clip-path: inset(100% 0 0 0); }
 html.is-first.is-loading:not(.is-leaving) { background-color: #0c0c0c; }
 
 /* don't let the page scroll behind the overlay */
@@ -3120,19 +3168,14 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 .page-home .navbar:not(.is-solid) .logo,
 .page-home .navbar:not(.is-solid) .nav-link-cycle,
 .page-home .navbar:not(.is-solid) .nav-links a,
-.page-home .navbar:not(.is-solid) .motion-toggle,
-.menu-open .navbar .logo,
-.menu-open .navbar .nav-link-cycle,
-.menu-open .navbar .nav-links a {
+.page-home .navbar:not(.is-solid) .motion-toggle {
     color: var(--color-cream);
 }
 
-.page-home .navbar:not(.is-solid) .logo-mark,
-.menu-open .navbar .logo-mark { filter: none; }
+.page-home .navbar:not(.is-solid) .logo-mark { filter: none; }
 
 .page-home .navbar:not(.is-solid) .mobile-menu-toggle span,
-.page-home .navbar:not(.is-solid) .motion-toggle__icon,
-.menu-open .navbar .mobile-menu-toggle span {
+.page-home .navbar:not(.is-solid) .motion-toggle__icon {
     background-color: var(--color-cream);
 }
 
@@ -3164,10 +3207,12 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
    its sheet ABOVE the page but BELOW the bar - so the bar would invert
    against the page it can no longer see. Blending is switched off while
    the menu is open and the ink set explicitly. */
-.menu-open .navbar .nav-link-cycle,
-.menu-open .navbar .nav-links a { color: var(--color-cream); }
-.menu-open .navbar .logo-mark { filter: none; }
-.menu-open .navbar .mobile-menu-toggle span { background-color: var(--color-cream); }
+/* the doubled class outranks the homepage's cream rules above */
+html.menu-open .navbar.navbar .logo,
+html.menu-open .navbar.navbar .nav-link-cycle,
+html.menu-open .navbar.navbar .nav-links a { color: var(--color-black); }
+html.menu-open .navbar.navbar .logo-mark { filter: brightness(0); }
+html.menu-open .navbar.navbar .mobile-menu-toggle span { background-color: var(--color-black); }
 
 /* ============================================
    BODY COPY WEIGHT
@@ -3326,6 +3371,12 @@ html.liquid-hero-reduced .ab-hero__promise { grid-area: auto; opacity: 1; }
 /* initNavHide() in main.js adds .is-hidden while scrolling down */
 .navbar.is-hidden {
     transform: translateY(-100%);
+}
+
+/* the footer is a full screen with its own links (initOutro) */
+html.footer-reached:not(.menu-open) .navbar {
+    transform: translateY(-110%);
+    pointer-events: none;
 }
 
 /* The takeover menu is anchored to the bar and its close button lives
@@ -4570,14 +4621,14 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
 
 /* Wide screens: the empty lanes either side of the text column. The
    centre of a lane is (screen + column) / 4 from the middle of the page,
-   and a sticker is 70% of the lane, so even turned it never reaches the
+   and a sticker is 75% of the lane, so even turned it never reaches the
    words or the photo. */
 .sticker {
     --lane: calc((100vw - var(--about-column)) / 2);
     position: absolute;
     left: calc(50% + var(--side) * (100vw + var(--about-column)) / 4);
     top: var(--y);
-    width: min(20rem, var(--lane) * 0.7);
+    width: min(18rem, var(--lane) * 0.75);
     /* One property, in order: centre it on its slot, carry it along by the
        drift the script writes (--dy), then turn it about its own middle.
        Doing the rest pose with rotate/translate instead would leave the
@@ -4600,8 +4651,9 @@ html.liquid-hero-reduced .ab-hero__skills { grid-area: auto; opacity: 1; padding
 
 /* No room for lanes: small, hung round the photo, and still - drifting
    would carry them down over the words. The photo gives up some width so
-   they have somewhere to hang. */
-@media (max-width: 900px) {
+   they have somewhere to hang. Under 1360px the lanes beside the 64rem
+   column are too thin to hold them. */
+@media (max-width: 1359px) {
     .sticker {
         left: var(--nx);
         top: var(--ny);
@@ -5627,8 +5679,8 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
    About: one centred column. Page tokens only; nothing here animates.
    ========================================================================== */
 .ab-v2 .about-simple {
-    /* narrow enough to leave a lane each side for the stickers */
-    --about-column: 36rem;
+    /* the same copy column as the case studies (--cs-column) */
+    --about-column: 64rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -5672,13 +5724,15 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     flex-direction: column;
     gap: 1em;
     width: min(100%, var(--about-column));
+    /* the column sits in the middle of the page; its lines start on the left */
+    text-align: left;
 }
 
 .ab-v2 .about-simple__text p {
     margin: 0;
     font-size: var(--fs-4);
     line-height: 1.4;
-    text-wrap: balance;
+    text-wrap: pretty;
 }
 
 .ab-v2 .about-simple__person {
@@ -5697,6 +5751,11 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
 .ab-v2 .about-simple__person .abm-person img {
     aspect-ratio: 1 / 1;
     object-position: 50% 4%;
+}
+
+/* the square crop is for the headshot, not the stickers hung on it */
+.ab-v2 .abm-person .sticker img {
+    aspect-ratio: auto;
 }
 
 /* room round the photo for the stickers (see STICKERS) */
@@ -5723,3 +5782,184 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     line-height: 1.2;
     letter-spacing: -.02em;
 }
+
+/* ======================================================================
+   Cookies
+   ====================================================================== */
+.consent {
+    position: fixed;
+    z-index: 2000;
+    left: 1rem;
+    bottom: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-width: min(26rem, calc(100vw - 2rem));
+    padding: 1rem;
+    background: var(--color-gray-dark);
+    color: var(--page-ink);
+    font-size: var(--fs-6);
+    animation: consentIn 0.8s ease-out both;
+}
+
+.consent p { width: 100%; margin: 0; }
+
+.consent label {
+    display: flex;
+    gap: 0.6rem;
+    width: 100%;
+    cursor: pointer;
+}
+
+.consent input {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0.1rem 0 0;
+    accent-color: var(--color-orange);
+}
+
+.consent button {
+    padding: 0.5rem 1.2rem;
+    background: var(--page-ink);
+    color: var(--page-bg);
+    border: thin solid var(--page-ink);
+    font: inherit;
+    cursor: pointer;
+    transition: all 0.3s var(--transition-bounce);
+}
+
+.consent button:hover,
+.consent button:focus-visible {
+    background: transparent;
+    color: var(--page-ink);
+}
+
+@keyframes consentIn {
+    from { opacity: 0; transform: translateY(30px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .consent { animation: none; }
+}
+
+.liquid-hero-reduced .consent { animation: none; }
+
+.consent-note {
+    padding: 0.7rem 1.2rem;
+    background: transparent;
+    color: var(--page-ink);
+    border: thin solid var(--page-ink);
+    font: inherit;
+    cursor: pointer;
+    transition: all 0.3s var(--transition-bounce);
+}
+
+.consent-note:hover,
+.consent-note:focus-visible {
+    background: var(--page-ink);
+    color: var(--page-bg);
+}
+
+.footer-cookies {
+    margin-top: var(--space-xs);
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--outro-ink);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .footer-cookies {
+        order: 4;
+        align-self: flex-start;
+        margin-top: -1rem;
+    }
+}
+
+/* ======================================================================
+   Contact: sent screen
+   ====================================================================== */
+.sent {
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: calc(100svh - 2rem);
+    margin: auto;
+    padding: var(--space-xl) var(--space-md);
+    border-radius: 1.5rem;
+    box-sizing: border-box;
+    border: 0;
+    overflow-y: auto;
+    background: url(../assets/images/loader-liquid.jpg) center / cover var(--color-blue);
+    color: var(--color-cream);
+    text-align: center;
+}
+
+/* it takes focus itself on open, so the button is not ringed */
+.sent:focus {
+    outline: none;
+}
+
+.sent::backdrop {
+    background: rgba(12, 12, 12, 0.35);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.sent[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    animation: sentFade 0.5s ease-out both;
+}
+
+/* the liquid behind the durian and words */
+.sent__liquid {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sent__durian {
+    flex: none;
+    width: min(14rem, 60vw, 32svh);
+    height: auto;
+    animation: sentHop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+
+.sent__title {
+    margin: var(--space-sm) 0 0;
+    font-family: var(--font-marker);
+    font-style: italic;
+    font-weight: 400;
+    font-size: var(--fs-2);
+    line-height: 1;
+    text-transform: none;
+}
+
+.sent__text {
+    margin: var(--space-sm) 0 var(--space-md);
+    font-family: var(--font-body);
+    font-size: var(--fs-5);
+}
+
+@keyframes sentFade {
+    from { opacity: 0; }
+}
+
+@keyframes sentHop {
+    from { opacity: 0; transform: translateY(6rem) scale(0.6) rotate(-20deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sent[open],
+    .sent__durian { animation: none; }
+}
+
+.liquid-hero-reduced .sent[open],
+.liquid-hero-reduced .sent__durian { animation: none; }

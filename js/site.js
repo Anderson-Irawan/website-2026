@@ -562,6 +562,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initNavSocial();   // must run before initMobileMenu, which wires the
                        // close-on-tap handler onto every link in the menu
     initOutro();
+    initFooterClock();
     initWorkTags();
     initWorkFilters();
     initParallax();
@@ -705,6 +706,26 @@ function initOutro() {
     new IntersectionObserver(function (entries) {
         root.classList.toggle('outro-active', entries[0].isIntersecting);
     }, { rootMargin: '0px 0px -35% 0px' }).observe(target);
+
+    // the top bar leaves once the footer fills most of the screen
+    const footer = outro.querySelector('.site-footer');
+    if (footer) new IntersectionObserver(function (entries) {
+        root.classList.toggle('footer-reached', entries[0].isIntersecting);
+    }, { rootMargin: '0px 0px -70% 0px' }).observe(footer);
+}
+
+/* Local time beside each studio location in the footer */
+function initFooterClock() {
+    const tick = function () {
+        const date = new Date();
+        document.querySelectorAll('[data-clock]').forEach(function (el) {
+            el.textContent = '(' + new Intl.DateTimeFormat('en-US', {
+                hour: 'numeric', minute: '2-digit', timeZone: el.dataset.clock
+            }).format(date) + ')';
+        });
+    };
+    tick();
+    setInterval(tick, 10000);
 }
 
 /* The loader's moving liquid. Everything in this function runs inside a Web
@@ -903,7 +924,7 @@ function initPageLoader() {
        the middle and flickers through all of them, stop-motion style, each
        swap a fresh tilt. Built on first use; all files are warmed up front so
        a swap never waits on a fetch. Reduced motion: one still sticker. */
-    const STICKERS = ['durian.png', 'horse.png', 'shark.png'];   // assets/stickers/
+    const STICKERS = ['durian.png', 'horse.png', 'shark.png', 'devil sun.png'];   // assets/stickers/
     const FLICKER_MS = 120;
     const typeImg = loader.querySelector('.page-loader__type');
     let sticker = null, flick = 0, lastSticker = -1;
@@ -954,19 +975,48 @@ function initPageLoader() {
     let finishing = false;
     let shown = 0, target = 0, lastShown = -1, raf = 0;
 
-    function tick() {
+    /* ---- the fill ----
+       On the first entry the liquid rises with the number: the sheet is
+       clipped to below a rolling surface, over the dark ground. */
+    const sheet = loader.querySelector('.page-loader__wave');
+    const FILL_RATE = 0.04;          // most % per ms, so never under 2.5s
+    const SWELL = still ? 0 : 1.8;   // wave height, % of the screen
+    let last = 0;
+    if (first) loader.style.backgroundColor = '#0c0c0c';
+
+    function pour(level, t) {
+        if (!sheet) return;
+        // starts just under the bottom edge, ends just over the top one
+        const reach = SWELL * 1.5;
+        const surface = 100 + reach - level / 100 * (100 + reach * 2);
+        const points = [];
+        for (let x = 0; x <= 100; x += 2.5) {
+            const y = surface +
+                SWELL * Math.sin(x / 100 * Math.PI * 3 + t / 320) +
+                SWELL * 0.5 * Math.sin(x / 100 * Math.PI * 5 - t / 230);
+            points.push(x + '% ' + y.toFixed(2) + '%');
+        }
+        points.push('100% 100%', '0% 100%');
+        sheet.style.clipPath = 'polygon(' + points.join(',') + ')';
+    }
+
+    function tick(t) {
         raf = 0;
         if (done) return;
+        const dt = last ? Math.min(t - last, 50) : 16;
+        last = t;
         const ceil = finishing ? 100 : pageReady ? 92 : 60;
         target += (ceil - target) * (finishing ? 0.2 : 0.02);
-        shown += (target - shown) * 0.2;
+        shown += Math.min((target - shown) * 0.2, dt * FILL_RATE);
         if (finishing && shown > 99.4) {
             if (count) count.textContent = '100';
+            pour(100, t);
             setTimeout(hide, 250);   // hold 100% for a beat
             return;
         }
         const whole = Math.floor(shown);
         if (count && whole !== lastShown) { count.textContent = String(whole); lastShown = whole; }
+        pour(shown, t);
         raf = requestAnimationFrame(tick);
     }
 
@@ -1051,6 +1101,10 @@ function initPageLoader() {
         clearTimeout(failsafe);
         // tells the next page to open with the logotype already showing
         try { sessionStorage.setItem('dd-nav', '1'); } catch (err) {}
+        // between pages the cover is whole again, not part filled
+        cancelAnimationFrame(raf);
+        loader.style.backgroundColor = '';
+        if (sheet) sheet.style.clipPath = '';
         root.classList.add('is-loading', 'is-leaving');
         startFlicker();
         // Run the flow so it reaches 0 as we leave: that is the still the
@@ -1546,9 +1600,10 @@ function initPhotoStickers() {
     // Narrow: small and still, centred on nx / ny as shares of the photo.
     // Those keep clear of the face (31-65% across, 6-55% down).
     const SLOTS = [
-        { side: -1, y: 25,  nx: 0,   ny: 10, r: -15, lag: 0.15, spin: -6 },
-        { side: 1,  y: 75,  nx: 100, ny: 36, r: 13,  lag: 0.3,  spin: 6 },
-        { side: -1, y: 135, nx: 4,   ny: 82, r: 15,  lag: 0.28, spin: -5 }
+        { side: -1, y: 20,  nx: 0,   ny: 10, r: -15, lag: 0.15, spin: -6 },
+        { side: 1,  y: 55,  nx: 100, ny: 36, r: 13,  lag: 0.3,  spin: 6 },
+        { side: -1, y: 115, nx: 4,   ny: 82, r: 15,  lag: 0.28, spin: -5 },
+        { side: 1,  y: 150, nx: 96,  ny: 84, r: -10, lag: 0.22, spin: 5 }
     ];
 
     const stickers = [];
@@ -1671,23 +1726,40 @@ function initPhotoStickers() {
 
 /* ============================================
    Social icons in the burger menu - cloned from
-   the footer set, so there is one copy to edit
+   the footer, with the rest of its pieces, so the
+   menu matches and there is one copy to edit
    ============================================ */
 function initNavSocial() {
     const navLinks = document.querySelector('.nav-links');
     const source = document.querySelector('.footer-social');
     // 404 has no footer, so there is nothing to clone there
-    if (!navLinks || !source) return;
-    if (navLinks.querySelector('.nav-social')) return;
+    if (!navLinks || !source || navLinks.querySelector('.nav-social')) return;
 
-    // The footer can list icon + handle name; the menu wants icons only.
-    const icons = source.cloneNode(true);
-    icons.querySelectorAll('.footer-social__name').forEach(n => n.remove());
+    const add = function (className, child) {
+        const li = document.createElement('li');
+        li.className = className;
+        li.appendChild(child);
+        navLinks.appendChild(li);
+        return li;
+    };
+    const copy = function (selector, className) {
+        const el = document.querySelector('.site-footer ' + selector);
+        if (el) add('nav-extra ' + className, el.cloneNode(true));
+    };
 
-    const li = document.createElement('li');
-    li.className = 'nav-social';
-    li.innerHTML = icons.innerHTML;
-    navLinks.appendChild(li);
+    // the bar has no Home link of its own; the menu gets one, first
+    const home = document.createElement('a');
+    home.href = 'index.html';
+    home.className = 'nav-link-cycle';
+    home.innerHTML = '<span data-text="Home">Home</span>';
+    navLinks.insertBefore(add('nav-extra nav-home', home), navLinks.firstChild);
+
+    copy('.footer-contact', 'nav-contact');
+    const social = document.createElement('li');
+    social.className = 'nav-social';
+    social.innerHTML = source.innerHTML;
+    navLinks.appendChild(social);
+    copy('.footer-art', 'nav-art');
 }
 
 /* ============================================
@@ -1832,7 +1904,19 @@ function initMobileMenu() {
     
     if (!menuToggle || !navLinks) return;
 
+    let closing = 0;
     function setMenu(open) {
+        // while the sheet shrinks away the bar must not start blending,
+        // or the orange inside it would invert against the page
+        const root = document.documentElement;
+        const wasOpen = navLinks.classList.contains('active');
+        if (open || wasOpen) {
+            clearTimeout(closing);
+            root.classList.toggle('menu-closing', !open);
+            if (!open) closing = setTimeout(function () {
+                root.classList.remove('menu-closing');
+            }, 520);
+        }
         navLinks.classList.toggle('active', open);
         menuToggle.classList.toggle('active', open);
         menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -3541,10 +3625,14 @@ try {
     // the phrase stays hidden (css, html:not(.phrase-ready)) until it is fitted
     // with its real font, so the swap and the refit don't show as a jump
     function revealPhrase() { document.documentElement.classList.add('phrase-ready'); }
+    function refitFonts() { fitPhrase(); revealPhrase(); measureStack(); onScroll(); }
     if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () {
-            fitPhrase(); revealPhrase(); measureStack(); onScroll();
-        });
+        document.fonts.ready.then(refitFonts);
+        // the font stylesheet loads without blocking, so ready can resolve
+        // before it arrives - fit again whenever a face finishes
+        if (document.fonts.addEventListener) {
+            document.fonts.addEventListener('loadingdone', refitFonts);
+        }
     } else {
         revealPhrase();
     }
@@ -4144,7 +4232,11 @@ try {
 
         // a fit taken before the webfont lands would use the fallback's widths
         if (afters.length && document.fonts) {
-            document.fonts.ready.then(function () { fittedW = 0; update(); });
+            const refit = function () { fittedW = 0; update(); };
+            document.fonts.ready.then(refit);
+            if (document.fonts.addEventListener) {
+                document.fonts.addEventListener('loadingdone', refit);
+            }
         }
 
         return update;
@@ -4313,7 +4405,7 @@ try {
         const hover = p.cardHover || {};
         const stillUrl = imgUrl(still._ref, STILL_W);
         const poster = (hover.poster && hover.poster.asset)
-            ? imgUrl(hover.poster._ref, STILL_W)
+            ? imgUrl(hover.poster.asset._ref, STILL_W)
             : stillUrl;
 
         let media =
@@ -4434,6 +4526,22 @@ try {
             }
             /* a project with no still has nothing to put on screen */
             list = list.filter(function (p) { return p.cardStill && p.cardStill.asset; });
+            /* [data-exclude-current] (the case studies): never offer the
+               page you are already on. /work/<slug> or ?p=<slug>. */
+            if (deck.hasAttribute('data-exclude-current')) {
+                const here = ((location.pathname.match(/\/work\/([^\/.]+)/) || [])[1] ||
+                    new URLSearchParams(location.search).get('p') || '').toLowerCase();
+                list = list.filter(function (p) { return p.slug.toLowerCase() !== here; });
+            }
+            /* [data-random]: shuffle before the limit, a new handful per visit */
+            if (deck.hasAttribute('data-random')) {
+                for (let i = list.length - 1; i > 0; i--) {
+                    const k = Math.floor(Math.random() * (i + 1));
+                    const held = list[i];
+                    list[i] = list[k];
+                    list[k] = held;
+                }
+            }
             if (LIMIT) list = list.slice(0, LIMIT);
             if (!list.length) return;
 
@@ -4503,3 +4611,109 @@ try {
     arm();
 })();
 } catch (e) { console.error("site.js: projects-grid", e); }
+
+/* ============================================
+   Cookies: reCAPTCHA (contact) loads after Accept all or Essentials
+   only. The Instagram
+   feed (about) always loads, since Behold says it sets no cookies.
+   ============================================ */
+try {
+(function () {
+    const KEY = 'dd-cookies';
+    let choice = null;
+    try { choice = localStorage.getItem(KEY); } catch (e) {}
+
+    function ok() { return choice === 'yes' || choice === 'essential'; }
+    window.ddConsent = ok;
+
+    function load(mount, src, type) {
+        if (!document.querySelector(mount)) return;
+        const s = document.createElement('script');
+        if (type) s.type = type;
+        s.src = src;
+        document.head.appendChild(s);
+    }
+
+    function services() {
+        load('.g-recaptcha', 'https://www.google.com/recaptcha/api.js');
+    }
+
+    /* where the spam check is blocked, offer it instead of leaving a gap */
+    function note() {
+        const spot = document.querySelector('.form-captcha');
+        if (!spot) return;
+        const old = spot.querySelector('.consent-note');
+        if (old) old.remove();
+        if (ok()) return;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'consent-note';
+        b.textContent = 'Show the spam check (uses cookies)';
+        b.addEventListener('click', function () { choose('essential'); });
+        spot.appendChild(b);
+    }
+
+    function choose(value) {
+        const before = ok();
+        choice = value;
+        try { localStorage.setItem(KEY, value); } catch (e) {}
+        const box = document.querySelector('.consent');
+        if (box) box.remove();
+        note();
+        if (ok() && !before) services();
+        if (!ok() && before) window.location.reload();
+    }
+
+    /* footer link: a checklist showing what is on right now */
+    function settings() {
+        const old = document.querySelector('.consent');
+        if (old) old.remove();
+        const box = document.createElement('div');
+        box.className = 'consent';
+        box.innerHTML = '<p>Cookie settings</p>' +
+            '<label><input type="checkbox" checked disabled>Essential: your choices on this site (always on)</label>' +
+            '<label><input type="checkbox">Spam check: Google reCAPTCHA on the contact form</label>' +
+            '<button type="button">Save</button>';
+        const check = box.querySelector('input:not([disabled])');
+        check.checked = ok();
+        box.querySelector('button').addEventListener('click', function () {
+            if (!check.checked) choose('no');
+            else choose(choice === 'yes' ? 'yes' : 'essential');
+        });
+        document.body.appendChild(box);
+    }
+
+    function banner() {
+        if (document.querySelector('.consent')) return;
+        const box = document.createElement('div');
+        box.className = 'consent';
+        box.innerHTML = '<p>We use cookies for spam protection on our contact form.</p>' +
+            '<button type="button" value="yes">Accept all</button>' +
+            '<button type="button" value="essential">Essentials only</button>' +
+            '<button type="button" value="no">Reject all</button>';
+        box.addEventListener('click', function (e) {
+            if (e.target.value) choose(e.target.value);
+        });
+        document.body.appendChild(box);
+    }
+
+    function boot() {
+        const end = document.querySelector('.site-footer .footer-end');
+        if (end) {
+            const link = document.createElement('button');
+            link.type = 'button';
+            link.className = 'footer-cookies';
+            link.textContent = 'Cookie settings';
+            link.addEventListener('click', settings);
+            end.appendChild(link);
+        }
+        load('[data-behold-id]', 'https://w.behold.so/widget.js', 'module');
+        note();
+        if (ok()) services();
+        if (!choice) banner();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
+} catch (e) { console.error("site.js: cookies", e); }
