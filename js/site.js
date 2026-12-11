@@ -521,9 +521,16 @@ function initOutro() {
     }, { rootMargin: '0px 0px -35% 0px' }).observe(target);
 
     const footer = outro.querySelector('.site-footer');
-    if (footer) new IntersectionObserver(function (entries) {
+    if (!footer) return;
+    new IntersectionObserver(function (entries) {
         root.classList.toggle('footer-reached', entries[0].isIntersecting);
     }, { rootMargin: '0px 0px -70% 0px' }).observe(footer);
+
+    // the orange screen behind the footer (see .site-footer in css/site.css)
+    root.classList.add('footer-fade');
+    new IntersectionObserver(function (entries) {
+        root.classList.toggle('footer-near', entries[0].isIntersecting);
+    }, { rootMargin: '0px 0px -20% 0px' }).observe(footer);
 }
 
 function initFooterClock() {
@@ -588,7 +595,7 @@ function loaderLiquidWorker() {
 function mountLoaderLiquid(loader, epoch, calm) {
     const shader = window.liquidHero && window.liquidHero.shader;
     const sheet = loader.querySelector('.page-loader__wave');
-    if (!shader || !sheet || !window.Worker ||
+    if (window.lite || !shader || !sheet || !window.Worker ||
         !HTMLCanvasElement.prototype.transferControlToOffscreen) return null;
     try {
         const canvas = document.createElement('canvas');
@@ -631,7 +638,7 @@ function mountLoaderLiquid(loader, epoch, calm) {
     }
 }
 
-function riseIn() {
+function riseIn(first) {
     if (!document.body.animate) return;
     const picked = [];
     document.querySelectorAll(
@@ -647,12 +654,13 @@ function riseIn() {
     });
     picked.forEach(function (el, i) {
         if (el.matches('.liquid-hero__mark-tilt')) {
+            if (el.dataset.flown) return;
             el.animate([
                 { opacity: 0, transform: 'perspective(1200px) rotateY(-360deg) scale(0.15)' },
                 { transform: 'perspective(1200px) rotateY(0deg) scale(1)' }
             ], {
                 duration: 1500,
-                delay: 400,
+                delay: first ? 700 : 400,
                 easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 fill: 'backwards'
             });
@@ -730,6 +738,7 @@ function initPageLoader() {
     if (arriving) startFlicker();
 
     const count = first ? loader.querySelector('.page-loader__count') : null;
+    const mark = first ? loader.querySelector('.page-loader__mark') : null;
     const hasWebGL = function () {
         try {
             const c = document.createElement('canvas');
@@ -774,7 +783,12 @@ function initPageLoader() {
         if (finishing && shown > 99.4) {
             if (count) count.textContent = '100';
             pour(100, t);
-            setTimeout(hide, 250);
+            // hold 100 for a beat, fade the number, then lift the cover
+            setTimeout(function () {
+                if (count) count.classList.add('is-done');
+                handOver();
+                setTimeout(hide, 150);
+            }, 250);
             return;
         }
         const whole = Math.floor(shown);
@@ -791,11 +805,80 @@ function initPageLoader() {
         finishing = true;
     }
 
+    /* ---- the hand-over ----
+       The loader's mark never fades. It leaves the cover, finishes its turn
+       and grows into the hero's logo, which takes its place. Where there is
+       no hero logo on screen it spins down to nothing instead. */
+    function handOver() {
+        if (!mark || still || !mark.animate || !mark.offsetWidth) return;
+        const spin = mark.getAnimations()[0];
+        const angle = spin ? (spin.currentTime % 900) / 900 * 360 : 0;
+        const fromW = mark.offsetWidth;
+        const x = loader.clientWidth / 2, y = loader.clientHeight / 2;
+
+        const host = document.querySelector('.liquid-hero__mark-tilt');
+        const box = host && host.getBoundingClientRect();
+        const seen = box && box.width && box.top < window.innerHeight && box.bottom > 0;
+        let toW = fromW, dx = 0, dy = 0, end = 0;
+        if (seen) {
+            // The 3D model does not draw exactly over its box: it sits 6.7% of
+            // its width to the left, and phones zoom it by 1 / 0.9
+            // (fitMargin in js/logo-3d.js). Keep these in step with that file.
+            const is3d = host.classList.contains('is-3d');
+            const zoom = is3d && window.matchMedia('(max-width: 640px)').matches ? 1 / 0.9 : 1;
+            toW = box.width * zoom;
+            const cx = box.left + box.width / 2 - (is3d ? 0.067 * toW : 0);
+            dx = cx + (0.618 - 0.5) * toW - x;
+            dy = box.top + box.height / 2 + (0.488 - 0.5) * box.height * zoom - y;
+            end = 1;
+            host.dataset.flown = '1';
+            host.style.opacity = '0';
+        }
+
+        const flyer = mark;
+        flyer.className = '';
+        flyer.style.cssText = 'position:fixed;z-index:10000;pointer-events:none;height:auto;' +
+            'max-width:none;translate:-61.8% -48.8%;transform-origin:61.8% 48.8%;' +
+            'left:' + x + 'px;top:' + y + 'px;width:' + toW + 'px';
+        document.body.appendChild(flyer);
+
+        const pose = function (px, py, turn, size) {
+            return 'translate(' + px + 'px,' + py + 'px) perspective(1200px) rotateY(' +
+                turn + 'deg) scale(' + size + ')';
+        };
+        const flight = flyer.animate(
+            [{ transform: pose(0, 0, angle, fromW / toW) },
+             { transform: pose(dx, dy, 720, end) }],
+            { duration: end ? 1300 : 600, easing: 'cubic-bezier(0.3, 0.35, 0.2, 1)', fill: 'forwards' });
+
+        let landed = false;
+        const land = function () {
+            if (landed) return;
+            landed = true;
+            window.removeEventListener('scroll', land);
+            window.removeEventListener('resize', land);
+            if (!seen) { flyer.remove(); return; }
+            host.style.opacity = '';
+            // both are in the same spot: a blink of a dissolve hides the seam
+            flyer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' })
+                .onfinish = function () { flyer.remove(); };
+        };
+        flight.onfinish = land;
+        // the flyer is pinned to the screen, so any scroll ends the flight
+        window.addEventListener('scroll', land, { passive: true });
+        window.addEventListener('resize', land);
+    }
+
+    let firstGone = 0;
     function hide() {
         if (done) return;
         done = true;
-        root.classList.remove('is-loading', 'is-leaving', 'is-first');
-        if (!still) riseIn();
+        root.classList.remove('is-loading', 'is-leaving');
+        // .is-first goes once the cover has gone: dropping it now would
+        // switch the number off mid-fade (the failsafe path)
+        if (count) count.classList.add('is-done');
+        firstGone = setTimeout(function () { root.classList.remove('is-first'); }, 1000);
+        if (!still) riseIn(first);
         setTimeout(function () { if (done) stopFlicker(); }, 900);
         if (hero && !still) {
             hero.follow(function () { return (now() - epoch) / 1000 * hero.get('speed'); }, 1200);
@@ -855,6 +938,8 @@ function initPageLoader() {
         cancelAnimationFrame(raf);
         loader.style.backgroundColor = '';
         if (sheet) sheet.style.clipPath = '';
+        clearTimeout(firstGone);
+        root.classList.remove('is-first');
         root.classList.add('is-loading', 'is-leaving');
         startFlicker();
         clearTimeout(rest);
@@ -2353,8 +2438,11 @@ try {
     global.addEventListener('pointerdown', pointerTo, { passive: true });
     document.addEventListener('pointerleave', function () { tAmt = 0; });
 
+    // phones get one still frame of the liquid, never the animation
+    function isStill() { return !!global.lite || isReduced(); }
+
     function render() {
-      var red = isReduced();
+      var red = isStill();
       resize();
       var vh = canvas.clientHeight || 1;
       var scroll = red ? 0 : (global.pageYOffset || 0) / vh * cfg.parallax;
@@ -2379,13 +2467,13 @@ try {
     }
 
     function start() {
-      if (raf || !visible || !awake || frozen || isReduced()) return;
+      if (raf || !visible || !awake || frozen || isStill()) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
 
     function sync() {
-      if (isReduced()) {
+      if (isStill()) {
         if (raf) { cancelAnimationFrame(raf); raf = null; }
         render();
       } else {
@@ -2413,9 +2501,12 @@ try {
 
     function onResize() {
       resize();
-      if (isReduced()) render();
+      if (isStill()) render();
     }
     global.addEventListener('resize', onResize);
+    // a still frame is not redrawn every tick, so redraw it if the canvas
+    // changes size, e.g. when the stylesheet arrives
+    if (global.lite && global.ResizeObserver) new ResizeObserver(onResize).observe(canvas);
 
     return {
       canvas: canvas,
@@ -3196,7 +3287,7 @@ try {
         }
 
         function setWild(on) {
-            if (on && isReduced()) return;
+            if (on && (window.lite || isReduced())) return;
             if (!findInst()) return;
             hovering = on;
             if (!wildRaf) { lastT = performance.now(); wildRaf = requestAnimationFrame(wildFrame); }

@@ -1604,6 +1604,27 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
     line-height: 1.5;
 }
 
+/* Desktop: on reaching the footer the whole screen turns orange, and the
+   footer drops its own block so there is no edge. .footer-fade and
+   .footer-near are set by initOutro in js/site.js; without them, and on
+   phones, the footer keeps its own orange. */
+@media (min-width: 641px) {
+    html.footer-fade body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background-color: var(--color-orange);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s ease;
+    }
+
+    html.footer-near body::after { opacity: 1; }
+
+    html.footer-fade .site-footer { background-color: transparent; }
+}
+
 .footer-row {
     display: flex;
     justify-content: space-between;
@@ -1849,6 +1870,29 @@ html:not(.menu-open) .theme-light .navbar:not(.is-solid) .mobile-menu-toggle spa
 
 .is-leaving .page-loader__count { opacity: 0; }
 html:not(.is-first) .page-loader__count { display: none; }
+
+/* first entry: the mark turns in the middle while the page loads, then
+   flies into the hero's own mark (handOver in js/site.js) */
+.page-loader__mark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -61.8% -48.8%;   /* the plus between the figures sits dead centre... */
+    transform-origin: 61.8% 48.8%;   /* ...and is what the mark turns on */
+    width: clamp(130px, 18vw, 240px);
+    height: auto;
+    animation: ddMarkSpin 0.9s linear infinite;
+}
+html:not(.is-first) .page-loader__mark { display: none; }
+@keyframes ddMarkSpin {
+    from { transform: perspective(1200px) rotateY(0deg); }
+    to   { transform: perspective(1200px) rotateY(360deg); }
+}
+@media (prefers-reduced-motion: reduce) { .page-loader__mark { animation: none; } }
+.liquid-hero-reduced .page-loader__mark { animation: none; }
+
+.page-loader__count { transition: opacity 0.45s ease, translate 0.45s ease; }
+.page-loader__count.is-done { opacity: 0; translate: -50% -0.12em; }
 
 .page-loader__type {
     position: absolute;
@@ -3776,13 +3820,11 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
     opacity: 0.75;
 }
 
+/* a plain heading under the nav, left aligned with the logo, with the
+   grid starting close beneath it */
 .pj-v2 .page-header {
-    min-height: 78vh;
-    min-height: 78svh;
-    display: flex;
-    align-items: center;
-    padding-top: 110px;
-    padding-bottom: 0;
+    padding-top: 130px;
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .pj-v2 .page-header > .container { width: 100%; }
@@ -3790,6 +3832,7 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
 .pj-v2 .pj-statement {
     max-width: none;
     margin: 0;
+    text-align: left;
     font-size: var(--fs-1);
     line-height: 0.95;
     letter-spacing: -0.035em;
@@ -3965,7 +4008,31 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
 
 .work-deck--titled .work-deck__slide {
     height: auto;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
+}
+
+/* the card darkens on hover so the title and tags read over any picture.
+   It sits over the still and the hover clip, under the title and tags
+   (z-index 1). */
+.work-deck--titled .work-deck__slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 12, 12, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.work-deck--titled .work-deck__slide:hover::after,
+.work-deck--titled .work-deck__slide:focus-visible::after {
+    opacity: 1;
+}
+
+/* plain white over the darkened card, no difference blend */
+.work-deck--titled .work-deck__tags,
+.work-deck--titled .work-deck__title {
+    mix-blend-mode: normal;
 }
 
 .work-deck--titled .work-deck__tags {
@@ -4048,11 +4115,6 @@ html.liquid-hero-reduced .ab-v2 .abm-me .abm-bio { opacity: 1; translate: none; 
         height: auto;
         aspect-ratio: 4 / 5;
     }
-}
-
-.pj-v2 .page-header {
-    min-height: 62svh;
-    padding-top: 110px;
 }
 
 .pj-v2 .work-scatter--squish {

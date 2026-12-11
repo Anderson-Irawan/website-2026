@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Spin draft</title>
+<link rel="stylesheet" href="https://use.typekit.net/bzi8cqp.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: #0c0c0c;
+    color: #FAFAFF;
+    font-family: "forma-djr-micro", Helvetica, Arial, sans-serif;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 8px;
+    padding: 8px;
+}
+figure {
+    position: relative;
+    height: calc(50vh - 12px);
+    min-height: 300px;
+    background: #FC6935;
+    color: #0c0c0c;
+    overflow: hidden;
+}
+figcaption { position: absolute; left: 1rem; bottom: 1rem; right: 1rem; font-size: 1rem; }
+
+/* the plus between the figures is 61.8% across and 48.8% down the artwork */
+img {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: 200px;
+    translate: -61.8% -48.8%;
+    transform-origin: 61.8% 48.8%;
+    animation: 1.6s linear infinite;
+}
+.a img { animation-name: wheel; }
+.b img { animation-name: upright; }
+.c img { animation-name: flip; }
+.d img { animation: ticks 2s cubic-bezier(0.7, 0, 0.2, 1) infinite; }
+
+@keyframes wheel   { to { transform: rotate(360deg); } }
+@keyframes upright { from { transform: perspective(1200px) rotateY(0deg); }
+                     to   { transform: perspective(1200px) rotateY(360deg); } }
+@keyframes flip    { from { transform: perspective(1200px) rotateX(0deg); }
+                     to   { transform: perspective(1200px) rotateX(360deg); } }
+@keyframes ticks {
+    0%        { transform: rotate(0deg); }
+    20%, 25%  { transform: rotate(90deg); }
+    45%, 50%  { transform: rotate(180deg); }
+    70%, 75%  { transform: rotate(270deg); }
+    95%, 100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+<figure class="a"><img src="../assets/logos/logo-prime.svg" alt=""><figcaption>A - wheel: turns flat around the plus (in the site now)</figcaption></figure>
+<figure class="b"><img src="../assets/logos/logo-prime.svg" alt=""><figcaption>B - turns sideways around the upright bar of the plus</figcaption></figure>
+<figure class="c"><img src="../assets/logos/logo-prime.svg" alt=""><figcaption>C - flips over the flat bar of the plus</figcaption></figure>
+<figure class="d"><img src="../assets/logos/logo-prime.svg" alt=""><figcaption>D - wheel in quarter turns, with a pause at each</figcaption></figure>
+</body>
+</html>
